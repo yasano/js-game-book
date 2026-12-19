@@ -206,7 +206,8 @@ pages.append(f"""
   </div>
 </div>""")
 
-# B5バインダー用：表紙の裏面に空ページは入れない（表紙が1ページ目、次がミッションマップ）
+# B5バインダー用：表紙（1ページ目）の裏は空白ページ（2ページ目。2026-12-19決定）
+pages.append('<div class="page newpage" style="height:200mm"></div>')
 
 # ミッションマップ（目次）
 pages.append(f"""
@@ -1671,7 +1672,7 @@ def add_ruby(page):
         out.append("".join(segs))
     return "".join(out)
 
-# B5バインダー用（80ページ前後。両面で40枚前後、100枚収容に十分入る）
+# B5バインダー用（全81ページ。表紙＋表紙裏の空白＋本文79ページ。両面で41枚、100枚収容に十分入る）
 pages = [add_ruby(p) for p in pages]
 
 

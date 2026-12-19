@@ -3,7 +3,7 @@
 //   node print_booklet.cjs --private  booklet-private.html -> files/Knight-and-Slime-プログラミング入門-非公開版.pdf
 // 先に make_booklet.py（非公開版は --private 付き）でHTMLを生成しておくこと。
 //
-// フッター「<タイトル> - N -」は2ページ目以降だけに付ける（表紙には付けない）。
+// フッター「<タイトル> - N -」は3ページ目以降だけに付ける（表紙と表紙裏の空白ページには付けない）。
 // Chromium の displayHeaderFooter は全ページ一律で消し分けできないため、
 // 1) フッター無しのベースPDFを印刷し、
 // 2) フッターだけの重ね刷り用PDFを作って、
@@ -22,7 +22,7 @@ const HTML_NAME = PRIVATE ? "booklet-private.html" : "booklet.html";
 const OUT = PRIVATE
   ? "/home/hatch/workspace/goals/5-pwa/files/Knight-and-Slime-プログラミング入門-非公開版.pdf"
   : "/home/hatch/workspace/goals/5-pwa/files/Knight-and-Slime-プログラミング入門.pdf";
-const SKIP_PAGES = 1; // 表紙（1ページ目）だけ。B5バインダー用で表紙裏の空ページなし
+const SKIP_PAGES = 2; // 表紙（1ページ目）と表紙裏の空白ページ（2ページ目）
 
 function bookTitle() {
   const src = fs.readFileSync(path.join(HIDDEN, "make_booklet.py"), "utf-8");

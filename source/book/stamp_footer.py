@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""フッターを2ページ目以降だけに重ねる（print_booklet.cjs から呼ばれる）。
+"""フッターを3ページ目以降だけに重ねる（print_booklet.cjs から呼ばれる）。
 
-表紙（1ページ目）にはフッターを付けない。
+表紙（1ページ目）と表紙裏の空白ページ（2ページ目）にはフッターを付けない。
 Chromium の displayHeaderFooter は全ページ一律で1・2ページ目だけ消せないため、
 ベースPDFはフッター無しで印刷し、フッターだけの重ね刷り用PDF
-（ページ数 = 総ページ数 - 1）を2ページ目以降にマージする。
+（ページ数 = 総ページ数 - 2）を3ページ目以降にマージする。
 
 使い方:
   stamp_footer.py count <base.pdf>                  # 総ページ数を出力
@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent / "vendor"))
 from pypdf import PdfReader, PdfWriter  # noqa: E402
 
-SKIP_PAGES = 1  # 表紙（1ページ目）にはフッターを付けない
+SKIP_PAGES = 2  # 表紙（1ページ目）と表紙裏の空白ページ（2ページ目）にはフッターを付けない
 
 
 def main():
