@@ -18,18 +18,42 @@ JavaScriptはスクリプト（ブロックの並び）に当たるよ。
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <!-- head は、画面には出ない「このページの説明書」の置き場所。
+       meta は「ページについての情報」という意味のタグだよ。
+       charset="UTF-8" は、文字の読み方の約束。これが無いと
+       日本語が文字化け（読めない記号になること）することがある。 -->
   <meta charset="UTF-8">
+  <!-- viewport（ビューポート）は、スマホで見たときの
+       「見える範囲」の決め方。width=device-width は
+       「画面の横幅に合わせる」、initial-scale=1.0 は
+       「最初は等倍で出す」という意味。
+       maximum-scale と user-scalable=no は、指でつまんで
+       拡大する動きを止めるための指定（ゲーム中に拡大して
+       戻せなくならないように）。viewport-fit=cover は、
+       画面の端までいっぱいに使う指定だよ。 -->
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0,
                  maximum-scale=1.0, user-scalable=no,
                  viewport-fit=cover">
+  <!-- theme-color は、ブラウザの上の帯の色の指定。
+       #1b2a4a は色を表す書き方で、濃い紺色のこと。 -->
   <meta name="theme-color" content="#1b2a4a">
+  <!-- 次の4つは、スマホのホーム画面に追加したときの指定。
+       mobile-web-app-capable と apple-...-capable は
+       「アプリのように全画面で開いてよい」という合図、
+       status-bar-style は上の時計などの帯の見た目、
+       apple-mobile-web-app-title はホーム画面に出る名前だよ。
+       Scratchには無い、ブラウザとスマホ側の約束だよ。 -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style"
         content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Knight and Slime">
 
+  <!-- manifest（マニフェスト）は、アプリの名前やアイコンを
+       書いた説明書ファイルへの案内。ホーム画面に追加したとき、
+       この説明書を見てアイコンや名前が決まる。
+       icon は、タブやホーム画面に出る小さな絵の指定だよ。 -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="icon" href="icon-192.png">
@@ -92,6 +116,15 @@ JavaScriptはスクリプト（ブロックの並び）に当たるよ。
           Z・X・C・Vキー（雷・火・氷・回復。1・2・3・4キーや魔法の絵のタップでも同じ）で 魔法をそのまま使う<br>
           ステージは3つ！ 各ステージのボスを倒して進もう</p>
         <button id="startBtn">▶ スタート</button>
+        <!-- ダウンロードのリンク。
+             a タグは「別の場所への案内（リンク）」を作るタグで、
+             href（エイチレフ）の中に行き先の住所（URL）を書く。
+             URLは、インターネット上の場所を表す住所のこと。
+             href の中の %E3%82%B9... のような書き方は、
+             日本語のファイル名「スターター.zip」を、URLで使える
+             文字だけに書き直したもの（パーセント表記という）。
+             日本語のままではURLにできない決まりがあるためだよ。
+             見えている文字は日本語のままでよい。 -->
         <div id="downloadLinks">
           <a href="https://yasano.github.io/js-game-book/%E3%82%B9%E3%82%BF%E3%83%BC%E3%82%BF%E3%83%BC.zip">⬇ スターターをダウンロード</a>
           <a href="https://yasano.github.io/js-game-book/book/Knight-and-Slime-%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E5%85%A5%E9%96%80.pdf">📖 本のPDF</a>

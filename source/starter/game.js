@@ -28,7 +28,8 @@
 // 今の体力・敵・ゲージなどを覚えておく場所。
 // 敵（spawnEnemy / damageEnemy / killEnemy）… 敵を出し、
 // ダメージを与え、倒れたときの処理をする。
-// 魔法（magicCfg / selectMagic / castSelectedMagic / castMagic）
+// 魔法（magicCfg / selectMagic / castMagic / castSelectedMagic /
+// unleashMagic）… 雷・火・氷・回復の4種類を選んで使う。
 // 主人公の動き（updateHero / swordHitbox / hurtHero）
 // 更新（update）… 毎フレームの判定の中心。当たり判定はここ。
 // 絵を描く（drawBackground / drawHero / drawEnemy / drawHUD / draw）
@@ -132,7 +133,6 @@ const SETTINGS = {
   heroHp: 100,      // 主人公の体力。大きくすると何回当たっても大丈夫になる
   knockback: 300,   // 敵を吹き飛ばす強さ。大きくすると遠くまで飛ぶ（ボスには効かない）
   invulnTime: 1.8,  // 攻撃を受けたあとの無敵時間（秒）。大きくすると長く点滅して、その間は当たらないし敵をすり抜けられる
-  pushApart: 320,   // 敵と重なったときに押し合って離れる強さ。大きくすると早く離れる
   bossWait: 2.8,    // ボスが技を出すまでの待ち時間（秒）。大きくするとボスの技がゆっくりになる
   combo2Damage: 1.25, // 連続攻撃2回目（払い切り）のダメージ倍率。大きくすると2回目が強くなる
   combo3Damage: 1.7,  // 連続攻撃3回目（跳んで斬る）のダメージ倍率。大きくすると3回目が強くなる
@@ -168,7 +168,7 @@ const STEP = {
 // [] のまとまりは「配列」。ものを順番に並べたリストで、
 // 取り出すときは番号を使う。番号は0から数えるのが約束で、
 // MAGICS[0] が雷、MAGICS[1] が火、MAGICS[2] が氷、MAGICS[3] が回復だよ。
-// 配列の中にオブジェクト（{} の情報カード）が3枚入っている形。
+// 配列の中にオブジェクト（{} の情報カード）が4枚入っている形。
 
 // このゲームでは：
 // 魔法1つ分の設定カードが4枚並んでいる。カードを1枚足せば
@@ -480,6 +480,12 @@ let audioCtx = null, masterGain = null, musicGain = null, sfxGain = null;
 let noiseBuffer = null;
 let soundOn = true;
 
+// localStorage は、ブラウザの中に小さなメモを残す仕組みだよ。
+// "kenshi-sound-v2" は、そのメモに付ける名前（保存キーという）。
+// 名前の最後の v2 は「2代目」という意味。昔の名前のメモに
+// 「音はOFF」と残っていても、新しい名前では読まないので、
+// 音が出ないままにならない。Scratchでいうと、作品を閉じても
+// 残る変数のようなものだよ（ただし残るのは文字だけ）。
 try {
   soundOn = localStorage.getItem("kenshi-sound-v2") !== "off";
 } catch (e) { /* 保存できなくても続く */ }
@@ -496,8 +502,16 @@ try {
 // 後でないと出せない。だから操作のたびにここを呼んで確かめる。
 function ensureAudio() {
   try {
-    // iPhoneの消音スイッチでWeb Audioが止まる場合への対応。
-    // 「再生用」の音だとブラウザへ伝える（対応していない環境では何もしない）。
+    // iPhoneの消音スイッチ（本体の横にある、音を消す小さな
+    // スイッチ）が入っていると、ゲームの音まで止まることがある。
+    // navigator.audioSession は、ブラウザに「この音はどんな
+    // 種類の音か」を伝えるための窓口。"playback"（プレイバック＝
+    // 再生用）と伝えると、動画や音楽と同じ扱いになって、
+    // 消音スイッチに止められにくくなる。
+    // JavaScriptとしては：if (navigator.audioSession) は
+    // 「その窓口が用意されているブラウザなら」という判定。
+    // 無いブラウザでは何もしないので、エラーにならない。
+    // Scratchには無い仕組みで、ブラウザ側の約束だよ。
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -528,7 +542,12 @@ function ensureAudio() {
       const resumed = audioCtx.resume();
       if (resumed && resumed.catch) resumed.catch(() => {});
     }
-    // iOSでは、操作の中で無音の短い音を1回流すと解禁が確実になる。
+    // 無音バッファ：聞こえない、とても短い音の入れ物のこと。
+    // バッファは「音のデータを入れておく箱」という意味だよ。
+    // iPhoneでは、指で触ったその瞬間に何か音を流すと、
+    // ブラウザが「このページは音を出してよい」と認めてくれる。
+    // そこで、聞こえない短い音を1回だけ流して、音の解禁
+    // （出してよいという許可）を確実にしている。
     if (audioCtx.state !== "running" && !audioCtx.__unlockTried) {
       audioCtx.__unlockTried = true;
       const src = audioCtx.createBufferSource();
@@ -551,7 +570,13 @@ function unlockAudio() {
   if (ensureAudio() && audioCtx && !audioCtx.__stateWatch) {
     audioCtx.__stateWatch = true;
     audioCtx.addEventListener("statechange", () => {
-      // 電話などで中断（interrupted）したら、戻ったときに再開を試みる
+      // interrupted（インタラプテッド）は「途中で止められた」
+      // という意味の英語。電話がかかってきたり、別のアプリに
+      // 移ったりすると、音の道具が止められてしまうことがある。
+      // statechange は「音の状態が変わった」という出来事
+      // （イベント）。その合図を受けたら、もう一度 resume
+      // （レジューム＝再開する）して音を戻そうとしている。
+      // Scratchでいう『○○のとき』のブロックに近い考え方だよ。
       if (audioCtx.state !== "running" && soundOn && !document.hidden) {
         const r = audioCtx.resume();
         if (r && r.catch) r.catch(() => {});
@@ -1034,7 +1059,7 @@ function audioState() { // テスト用の入口
 // 足すなら、keys・keyMap・bindButton の3か所が入口。
 // ================================================================
 // ---------- 入力 ----------
-const keys = { left:false, right:false, jump:false, atk:false, magic:false,
+const keys = { left:false, right:false, jump:false, atk:false,
                p2left:false, p2right:false, p2jump:false, p2atk:false };
 
 // 素早く押して離しても反応するように、押した瞬間を覚えておく
@@ -1485,8 +1510,15 @@ function endGame(clear, text) {
 // 主人公がいても、突然同じ場所に現れてぶつかることはない。
 // hop は跳ねる動きの位相、flash は当たったときの光の残り時間、
 // lastSwing は「同じ剣の振りで二重に当たらない」ための覚え書き、
-// freeze は凍っている残り時間、chargeTimer と charging は
-// 炎の角スライムの突進、minionTimer と shootTimer は魔王の行動の間隔。
+// freeze は凍っている残り時間、kx は吹き飛ぶ速さ。
+// ボスの技は、どのボスも同じ3つの入れ物で管理している。
+// actionTimer は「次の技まであと何秒か」、action は
+// 「今どの技を出しているか」（charge＝突進、shoot＝弾、
+// jump＝大ジャンプ、approach＝近づく）、actionTime は
+// 「その技があと何秒続くか」。actionDir は技の向き、
+// lastBossAction は前に出した技の覚え書きだよ。
+// JavaScriptとしては：オブジェクトの中に、数字も文字も
+// 同じようにプロパティとして並べられる。
 // Scratchでいう『クローンを作る』：敵のオブジェクトを作って enemies 配列に足す（push）。
 function spawnEnemy(forceKind) {
   // ★ミッション11：下の1行を書きかえると「はやいスライム」が出るようになる
@@ -1514,8 +1546,7 @@ function spawnEnemy(forceKind) {
     speedMul: boss ? cfg.bossSpeed : type.speedMul * cfg.speedMul,
     x: isBoss({ kind: ekind }) ? W + 140 : (fromLeft ? -80 : W + 80),
     y: GROUND_Y, vx: 0, vy: 0, hop: Math.random() * Math.PI * 2,
-    flash: 0, lastSwing: -1, dead: false, minionTimer: 4, freeze: 0,
-    chargeTimer: 2.6, charging: 0, shootTimer: 2.2,
+    flash: 0, lastSwing: -1, dead: false, freeze: 0,
     kx: 0, actionTimer: 1.4, action: "approach", actionTime: 0,
     actionDir: -1, lastBossAction: "",
   };
@@ -1629,20 +1660,29 @@ function killEnemy(e) {
 // 強さは MAGICS の数字、
 // 効果の出方は castSelectedMagic の中。両方を見よう。
 // ================================================================
-// ---------- まほう（雷・火・氷の3種類）----------
+// ---------- まほう（雷・火・氷・回復の4種類）----------
 // magicCfg：選んでいる魔法の設定カードを、安全に丸めて返す関数。
 
 // JavaScriptとしては：MAGICS[game.magicIndex] で、番号を使って
 // 配列からカードを取り出す。番号は0から数える約束だったね。
 // 戻り値は、その場で作ったオブジェクト。
+// num という小さな関数の中で、=>（アロー）で関数を作っている。
+// 「数字にできない文字が入っていたら、代わりの数字（def）を使う」
+// という判定で、設定を壊してもゲームが止まらないようにしている。
+
+// このゲームでは：代わりの数字は、今の魔法の強さに合わせてある。
+// 雷の威力220、火320、氷70、回復は威力0で回復量60。
+// MAGICS の数字を文字などに書きかえてしまっても、
+// その魔法らしい強さで出るようになっているよ。
 function magicCfg() {
   const m = MAGICS[game.magicIndex] || MAGICS[0];
   const num = (v, def, min, max) => Number.isFinite(Number(v))
     ? Math.min(Math.max(Number(v), min), max) : def;
+  const fallbackDamage = { thunder: 220, fire: 320, ice: 70, heal: 0 }[m.id] ?? 220;
   return { id: m.id, name: m.name, icon: m.icon,
-           cost: num(m.cost, 100, 1, 100), damage: num(m.damage, 80, 0, 99999),
+           cost: num(m.cost, 100, 1, 100), damage: num(m.damage, fallbackDamage, 0, 99999),
            range: num(m.range, 300, 40, 1200), freeze: num(m.freeze, 3, 0, 30),
-           heal: num(m.heal, 40, 0, 9999), castTime: num(m.castTime, 0.85, 0.2, 3),
+           heal: num(m.heal, 60, 0, 9999), castTime: num(m.castTime, 0.85, 0.2, 3),
            size: num(m.size, 1, 0.2, 5) };
 }
 
@@ -1655,7 +1695,10 @@ function magicCfg() {
 // classList.toggle は、印を付けたり外したりする命令。
 // 第2引数が本当のときだけ付ける、という判定付きの使い方。
 
-// このゲームでは：ボタンの光り方と、魔法ボタンの文字も変える。
+// このゲームでは：選ばれた魔法の絵のまわりを光らせて、
+// 「どの魔法を使うか」が見て分かるようにする。画面に
+// 「まほう」という名前のボタンは無く、魔法の絵そのものを
+// 押すか、Z・X・C・Vキーで、そのまま魔法が出る形だよ。
 function selectMagic(i) {
   game.magicIndex = ((i % MAGICS.length) + MAGICS.length) % MAGICS.length;
   const m = magicCfg();
@@ -1664,7 +1707,9 @@ function selectMagic(i) {
   if (game.state === "play") showMessage(m.icon + " " + m.name + "の まほう（ゲージ" + m.cost + "）", 0.9);
 }
 
-// castSelectedMagic：選んでいる魔法を実際に使う関数。
+// castSelectedMagic：魔法を使う合図を受けて、詠唱を始める関数。
+// 実際に魔法の効果が出るのは、少し待ってから unleashMagic が
+// 呼ばれる時だよ。2つの役割分担は unleashMagic の説明を見よう。
 
 // JavaScriptとしては：
 // if / else if / else で、魔法の id の文字によって処理を分ける。
@@ -1687,6 +1732,19 @@ function castSelectedMagic() {
   burst(game.hero.x, game.hero.y - 34, "#aee6ff", 12, 150);
 }
 
+// unleashMagic：詠唱の待ち時間が終わって、魔法の効果を出す関数。
+// unleash（アンリーシュ）は「解き放つ」という意味の英語だよ。
+
+// JavaScriptとしては：if / else if / else で、魔法の id の文字に
+// よって処理を分ける。[...game.enemies] は配列の写しを作る書き方で、
+// 倒れた敵が配列から消える途中でも繰り返しが壊れない工夫だよ。
+
+// このゲームでは：castSelectedMagic が「ためる」係、
+// この unleashMagic が「出す」係。ゲージを減らすのもここ。
+// 雷は敵全員、火は前方の範囲、氷は敵全員を凍らせ、
+// 回復は自分の体力を戻す。ボスは凍る時間が半分になる。
+// Scratchでいうと、「○秒待つ」のあとに魔法のブロックが
+// 動く形に近いよ。
 function unleashMagic() {
   const m = magicCfg();
   game.magic = Math.max(0, game.magic - m.cost);
@@ -1894,6 +1952,17 @@ function swordDamageFor(h) {
             : h.atkStep === 3 ? settingNum("combo3Damage", 1.7, 0.1, 10) : 1;
   return Math.round(base * mul);
 }
+// swordKnockFor：連続攻撃の何回目かで、敵を吹き飛ばす強さの
+// 倍率を返す関数。knock（ノック）は「はじく」という意味。
+
+// JavaScriptとしては：三項演算子（条件? 本当のとき: うそのとき）を
+// 2つつないで、3回目・2回目・1回目で答えを分けている。
+
+// このゲームでは：1回目は等倍（1）、2回目の払い切りは1.25倍、
+// 3回目は SETTINGS の combo3Knockback（最初は2.4倍）。
+// 2回目の1.25だけ設定にしていないのは、2回目は「少しだけ
+// 強く吹き飛ばす」固定の味付けで、変える楽しみは
+// ダメージ側（combo2Damage）に置いているためだよ。
 function swordKnockFor(h) {
   return h.atkStep === 3 ? settingNum("combo3Knockback", 2.4, 0, 10) : h.atkStep === 2 ? 1.25 : 1;
 }
@@ -1974,6 +2043,14 @@ function hurtHero(h, dmg, fromX) {
 // 押し合いの距離より大きくしておくことが大事で、逆だと
 // 触れる前に押し返されてしまい、立っていても当たらなくなる。
 function touchDistance(e) { return 30 + 38 * e.type.scale; }
+
+// bodyDistance：体同士が深く重なったと判定する中心同士の距離。
+// touchDistance（触れたと判定する距離）より小さくしてある。
+// 先に「触れたら当たる」判定をして、それでも重なった分だけを
+// 位置で分け合って離すための距離だよ。大きくすると、敵と
+// 主人公が離れて立ち、小さくすると深く重なって見える。
+// 押し合いの強さという数字は無く、重なった分だけを分けるので、
+// 近づいてくる敵の速さを止めてしまうことがない。
 function bodyDistance(e) { return 24 + 28 * e.type.scale; }
 
 // updateBoss：ボス1体の動きを進める関数。技は3通りをランダムに出す。
@@ -2080,7 +2157,7 @@ function updateBoss(e, dirToHero, sp, dt) {
 
 // このゲームでは：
 // まずタイマーと雲を進め、遊んでいる最中でなければここで帰る。
-// 主人公を動かし、魔法の入力を見て、対戦なら2Pとの当たり判定、
+// 主人公を動かし、対戦なら2Pとの当たり判定、
 // 一人用なら敵を出して動かし、剣と体の当たり判定をする。
 // 最後に粒とダメージの数字を進めて、終わったものを消す。
 function update(dt) {
@@ -2111,11 +2188,6 @@ function update(dt) {
       jump: keys.jump || queued.jump, atk: keys.atk || queued.atk }, dt);
   queued.jump = false;
   queued.atk = false;
-
-  if (keys.magic) {
-    castMagic();
-  keys.magic = false;
-  }
 
   if (MODE === "versus") {
     // 対戦モードの判定：2Pを動かし、お互いの剣の当たりを調べる。
@@ -2710,6 +2782,15 @@ function drawHero(h) {
       ctx.drawImage(spriteImages[key], -58, -104, 116, 116);
       ctx.filter = "none";
       if (h.swing > 0) {
+        // 剣の軌跡（きせき＝剣が通った跡の光）。
+        // p は「振りがどれくらい進んだか」の割合で、0から1へ増える。
+        // swing は残り時間なので、1から引くと進み具合になる。
+        // arc（アーク）は円弧（円の一部）を描く命令で、角度は
+        // ラジアンという単位で書く。Math.PI（円周率）で半周。
+        // 角度の始まりと終わりに p を足すと、振るにつれて
+        // 光の帯が回っていく。2回目は ellipse（楕円＝横に長い円）で
+        // 横払いらしく、3回目は大きな円弧で跳んで斬る形にしている。
+        // Scratchでいう「○度回す」を少しずつ進めるのと同じ考え方。
         const p = 1 - h.swing / (h.swingDur || 0.22);
         const cols = ["", "rgba(255,255,255,.8)", "rgba(140,220,255,.9)", "rgba(255,210,63,.95)"];
         ctx.strokeStyle = cols[h.atkStep || 1];
@@ -2806,7 +2887,10 @@ function drawHero(h) {
   ctx.lineTo(handX, handY);
   ctx.stroke();
 
-  // 剣の軌跡
+  // 剣の軌跡。swingP は振りの進み具合（0から1）、
+  // armAngle は腕の角度（ラジアン）。進むほど角度が増えて、
+  // 腕と剣と光の帯が一緒に回る。2回目は角度の動きを小さくして
+  // 横払いに、3回目は大きく回して切りかかる形にしている。
   if (h.swing > 0) {
     ctx.strokeStyle = "rgba(255,255,255,.75)";
     ctx.lineWidth = 13;

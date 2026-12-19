@@ -8,8 +8,39 @@ index.html の <link> で読み込まれて、HTMLの部品の
 右から10pxの場所に」という意味。
 .btn は class="btn" の仲間全部、canvas や body は
 タグの名前で選ぶ。
+
+CSSの言葉の意味（分からない言葉が出たら、ここを見よう）
+・position（ポジション）…部品の置き方の決め方。
+  fixed は画面に固定、absolute は親の部品を基準に場所を指定、
+  relative は「自分が基準になる」という指定だよ。
+・z-index（ゼットインデックス）…重なりの順番。数字が大きいほど
+  手前に出る。Scratchでいう『前に出す／後ろに下げる』に近い。
+・flex（フレックス）…部品を横や縦に並べる並べ方。
+  align-items は縦のそろえ方、justify-content は横のそろえ方。
+・clamp（クランプ）…「小さくてもこれ以上、大きくてもこれまで」
+  と、大きさに下限と上限を付ける書き方。
+・calc（カルク）…大きさの計算。calc(18px + var(--btn)) は
+  「18pxにボタンの大きさを足した長さ」という意味。
+・CSS変数（--btn など）…大きさや色に名前を付けて使い回す仕組み。
+  var(--btn) と書くと、その中身が入る。Scratchの変数に近い。
+・rgba（アールジービーエー）…色の書き方。赤・緑・青の量と、
+  最後の数字で透明さ（0で透明、1で不透明）を決める。
+・transform（トランスフォーム）…部品をずらしたり回したりする指定。
+  translateX(-50%) は「自分の横幅の半分だけ左へずらす」で、
+  真ん中そろえによく使う。
+・linear-gradient（グラデーション）…色が少しずつ変わっていく塗り方。
+・@media（メディア）…「画面が縦長のときだけ」のように、
+  条件に合うときだけルールを変える書き方。
+・!important（インポータント）…「他のルールより、こちらを優先」
+  という強い印。使いすぎると直しにくくなるので、ここでは
+  隠すための .hidden にだけ使っている。
+・px（ピクセル）…画面の小さな点1つ分の長さの単位。
+・vmin / vw …画面の短い辺／横幅を100とした割合の単位。
 ============================================================ */
 
+/* * は「全部の部品」というセレクタ。
+   margin は外側の余白、padding は内側の余白。
+   box-sizing: border-box は、大きさの計算に枠線まで含める約束。 */
 * {
   margin: 0;
   padding: 0;
@@ -31,6 +62,8 @@ html, body {
   font-family: "Hiragino Maru Gothic ProN","Noto Sans CJK JP",sans-serif;
 }
 
+/* #wrap は画面全体の入れ物。fixed で画面に固定し、
+   flex で中身（ゲーム画面）を真ん中に置く。 */
 #wrap {
   position: fixed;
   inset: 0;
@@ -39,6 +72,8 @@ html, body {
   justify-content: center;
 }
 
+/* #stage はゲーム画面とボタンの入れ物。relative にしておくと、
+   中の absolute なボタンが、この入れ物を基準に場所を決める。 */
 #stage {
   position: relative;
 }
@@ -50,6 +85,9 @@ canvas {
   touch-action: none;
 }
 
+/* .btn はボタンの仲間全部の見た目。absolute で場所を指定し、
+   z-index: 5 でゲーム画面より手前に出す。
+   border-radius: 50% は角を丸くして円形にする指定。 */
 .btn {
   position: absolute;
   z-index: 5;
@@ -200,6 +238,9 @@ canvas {
   background: rgba(155,89,182,.45);
 }
 
+/* #overlay はタイトル画面の覆い。absolute と inset: 0 で
+   ゲーム画面全体を覆い、z-index: 10 でボタンのさらに手前に出す。
+   flex-direction: column は、中身を縦に並べる指定。 */
 #overlay {
   position: absolute;
   inset: 0;
@@ -237,6 +278,7 @@ canvas {
   padding: 14px 46px;
   border: none;
   border-radius: 999px;
+  /* グラデーション：黄色から橙色へ、少しずつ色が変わる塗り方 */
   background: linear-gradient(#ffd23f,#f39c12);
   color: #5b3400;
   cursor: pointer;
@@ -267,11 +309,16 @@ canvas {
   box-shadow: 0 2px 0 #b3541e;
 }
 
+/* .hidden は「隠す」ための仲間の名前。display: none で消え、
+   !important で他の表示ルールより優先される。
+   game.js がこの名前を付け外しして、タイトル画面を出し入れする。 */
 .hidden {
   display: none !important;
 }
 
-/* スマホ縦持ち：ゲーム画面の下に操作デッキ（ボタンの置き場）を
+/* @media は「条件に合うときだけ」のルール。
+   orientation: portrait は「画面が縦長」という条件だよ。
+   スマホ縦持ち：ゲーム画面の下に操作デッキ（ボタンの置き場）を
    作り、ボタンがゲーム画面に重ならないようにする。
    デッキの高さは game.js の fitStage が足している。 */
 @media (orientation: portrait) {

@@ -1299,7 +1299,6 @@ pages.append(f"""
     <tr><td><b>enemySpeed</b>（敵の速さ）</td><td>敵が速く迫ってくる</td><td>敵がゆっくりになる</td></tr>
     <tr><td><b>knockback</b>（吹き飛ばす強さ）</td><td>敵が遠くまで吹き飛ぶ</td><td>敵があまり飛ばない</td></tr>
     <tr><td><b>invulnTime</b>（無敵時間・秒）</td><td>攻撃を受けたあと長く点滅し、その間は当たらず敵をすり抜けられる</td><td>すぐまた当たるようになる</td></tr>
-    <tr><td><b>pushApart</b>（押し合いの強さ）</td><td>敵と重なったとき早く離れる</td><td>重なったまま離れにくくなる</td></tr>
     <tr><td><b>bossWait</b>（ボスの技の待ち時間・秒）</td><td>ボスの技がゆっくりになる</td><td>ボスが次々技を出してくる</td></tr>
     <tr><td><b>combo2Damage / combo3Damage</b>（連続攻撃の倍率）</td><td>2回目・3回目のダメージが強くなる</td><td>連続攻撃の強さの差が小さくなる</td></tr>
     <tr><td><b>combo3Knockback / comboWindow</b></td><td>3回目で遠くへ吹き飛ばし、ゆっくり押してもつながる</td><td>吹き飛ばしが弱く、速く押さないとつながらない</td></tr>
@@ -1327,8 +1326,8 @@ pages.append(f"""
   </table>
   <div class="point"><div class="point-head">★ 仕組みも設定で変えられる</div>
   <p>回復魔法、魔法の絵をタップ／キーで発動、ボスの名前付きの3つの技（ロイヤルチャージなど）と右側からの登場、
-  二段ジャンプ、3回連続攻撃、魔法の詠唱と余韻、ノックバック、無敵時間、敵と重なったときの押し合い。これらは全部、
-  上の表の数字（heal・castTime・combo3Damage・bossWait・knockback・invulnTime・pushApart など）で強さや長さを変えられる設定になっているよ。
+  二段ジャンプ、3回連続攻撃、魔法の詠唱と余韻、ノックバック、無敵時間。これらは全部、
+  上の表の数字（heal・castTime・combo3Damage・bossWait・knockback・invulnTime など）で強さや長さを変えられる設定になっているよ。
   コードの中のコメントにも「変えるとどうなるか」が書いてあるから、数字を変える前に読んでみよう。</p></div>
   <p class="step">例1：ステージ2の敵をもっと固くする</p>
   {code_pair(missions[13]['patches'][0], 'ステージ2の hpMul を大きくすると、スライムを倒すのに斬る回数が増えるよ。')}
