@@ -34,6 +34,11 @@ CSSの言葉の意味（分からない言葉が出たら、ここを見よう�
 ・!important（インポータント）…「他のルールより、こちらを優先」
   という強い印。使いすぎると直しにくくなるので、ここでは
   隠すための .hidden にだけ使っている。
+・font-family（フォントファミリー）…文字の形の候補の並び。
+  左から順に、機械に入っているものが使われる。
+・background-clip: text …背景の色を文字の形に切り抜く指定。
+  color: transparent（透明）と組で、文字の中がグラデーションになる。
+・filter: drop-shadow …部品の形に沿った影。文字の立体感に使う。
 ・px（ピクセル）…画面の小さな点1つ分の長さの単位。
 ・vmin / vw …画面の短い辺／横幅を100とした割合の単位。
 ============================================================ */
@@ -249,24 +254,228 @@ canvas {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: clamp(6px, 1.6vmin, 14px);
   text-align: center;
   background: rgba(10,16,34,.55);
   border-radius: 10px;
   color: #fff;
-  padding: 20px;
+  padding: clamp(10px, 2.5vmin, 20px);
+  overflow-y: auto;
 }
 
+/* タイトルの文字（ロゴ）。
+   font-family は文字の形の指定。左から順に「あれば使う」候補で、
+   外部フォントは読み込まない（自己完結型を維持するため）。
+   Georgia や Times New Roman は、多くの機械に入っている
+   飾りのある文字（セリフ体）だよ。
+   background のグラデーションを文字の形に切り抜くのが
+   background-clip: text で、color: transparent（透明）と
+   組み合わせると、文字の中が金色のグラデーションになる。
+   filter: drop-shadow は文字の形に沿った影で、
+   下に重ねると立体感が出る。 */
 #overlay h1 {
-  font-size: clamp(26px,6vw,46px);
+  font-size: clamp(24px, 6vw, 46px);
   text-shadow: 0 3px 0 #b3541e, 0 6px 14px rgba(0,0,0,.6);
   letter-spacing: .04em;
 }
 
+#overlay h1.titleLogo {
+  font-family: Georgia, "Times New Roman",
+    "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: clamp(30px, 7.2vw, 58px);
+  font-weight: bold;
+  letter-spacing: .05em;
+  line-height: 1.1;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 0 rgba(91,52,0,.9))
+          drop-shadow(0 7px 10px rgba(0,0,0,.65));
+}
+
+.titleLogo .logoWord {
+  background: linear-gradient(#fff8dc 0%, #ffe27a 38%,
+                              #f5a623 72%, #c96a12 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(91,52,0,.55);
+}
+
+/* and は小さく斜めに。斜め文字は font-style: italic だよ */
+.titleLogo .logoAnd {
+  font-size: .48em;
+  font-style: italic;
+  color: #ffd23f;
+  letter-spacing: .08em;
+  vertical-align: .28em;
+  margin: 0 .12em;
+}
+
+.titleLogo .logoSword {
+  font-size: .62em;
+  color: #ffe27a;
+  vertical-align: .18em;
+}
+
 #overlay p {
-  font-size: clamp(13px,2.6vw,17px);
-  line-height: 1.7;
+  font-size: clamp(13px, 2.6vw, 17px);
+  line-height: 1.5;
   text-shadow: 0 1px 4px #000;
+}
+
+#overlayText {
+  font-weight: bold;
+  font-size: clamp(14px, 2.8vw, 19px);
+}
+
+#stageNote {
+  font-weight: bold;
+  color: #ffe27a;
+}
+
+/* 操作説明のカード2枚。flex で横に並べ、
+   画面が狭いときは flex-wrap: wrap で下へ回り込む。
+   カードの中は「押すもの（キーの札）＋何が起きるか」の行の集まり。 */
+#howTo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 1.8vmin, 16px);
+  width: min(860px, 100%);
+}
+
+.howCard {
+  flex: 1 1 300px;
+  max-width: 430px;
+  background: rgba(10,20,44,.72);
+  border: 2px solid rgba(255,210,63,.55);
+  border-radius: 14px;
+  padding: clamp(8px, 1.8vmin, 14px) clamp(12px, 2.4vmin, 20px);
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}
+
+.howCard h2 {
+  font-size: clamp(14px, 2.6vw, 18px);
+  color: #ffd23f;
+  text-align: center;
+  margin-bottom: 6px;
+  letter-spacing: .1em;
+}
+
+.howRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(12px, 2.3vw, 15px);
+  line-height: 1.35;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+
+/* キーの札。border-radius で角を丸くし、
+   box-shadow の下の影で「押せるキー」らしく見せている */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 .35em;
+  background: linear-gradient(#ffffff, #d9e2f2);
+  color: #1b2a4a;
+  font-weight: bold;
+  border-radius: 7px;
+  border: 1px solid rgba(27,42,74,.6);
+  box-shadow: 0 3px 0 rgba(27,42,74,.85);
+  flex: none;
+}
+
+.keyWide {
+  padding: 0 .8em;
+}
+
+.howWhat {
+  text-shadow: 0 1px 3px #000;
+}
+
+/* 魔法のキー対応（Z=雷、X=火、C=氷、V=回復）を
+   4つの組で並べ、一目で分かる形にした行 */
+.howMagic {
+  gap: clamp(8px, 2vw, 16px);
+  padding-top: 6px;
+}
+
+.magicKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: bold;
+}
+
+.howNote {
+  font-size: clamp(11px, 2vw, 13px);
+  color: rgba(255,255,255,.85);
+  text-align: center;
+  padding-top: 5px;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* 画面が小さいときは、タイトル画面を画面全体に広げる。
+   ゲーム画面の中だけだと、説明カードが縦に積み上がって
+   スタートボタンが画面の外へ出てしまうためだよ。
+   position: fixed は「画面そのものに固定」という指定。 */
+@media (max-width: 900px) {
+  #overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    border-radius: 0;
+  }
+}
+
+/* 画面の高さが低いとき（スマホ横持ちなど）は、
+   説明を少し小さくして、全部が1画面に収まるようにする */
+@media (max-height: 500px) {
+  #overlay {
+    gap: 5px;
+    padding: 8px 12px;
+  }
+
+  #overlay h1.titleLogo {
+    font-size: clamp(26px, 9vh, 38px);
+  }
+
+  #overlayText {
+    font-size: 14px;
+  }
+
+  .howCard {
+    padding: 6px 14px;
+  }
+
+  .howCard h2 {
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+
+  .howRow {
+    padding: 2px 0;
+    font-size: clamp(11px, 3.4vh, 14px);
+  }
+
+  #stageNote {
+    font-size: 13px;
+  }
+
+  #startBtn {
+    font-size: 18px;
+    padding: 8px 38px;
+  }
+
+  #downloadLinks a {
+    font-size: 12px;
+    padding: 4px 12px;
+  }
 }
 
 #startBtn {

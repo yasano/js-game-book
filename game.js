@@ -1428,6 +1428,12 @@ function advanceStage() {
     game.keepMagic = game.magic;
     const next = STAGES[cleared];
     const ov = document.getElementById("overlay");
+    // タイトル画面だけの部品（操作説明・ダウンロード）は隠す。
+    // classList.add("hidden") は「隠す」という名前札を付ける命令。
+    document.getElementById("howTo").classList.add("hidden");
+    document.getElementById("stageNote").classList.add("hidden");
+    document.getElementById("downloadLinks").classList.add("hidden");
+    ov.querySelector("h1").classList.remove("titleLogo");
     ov.querySelector("h1").textContent =
       "🎉 ステージ" + cleared + " クリア！";
     document.getElementById("overlayText").innerHTML =
@@ -1475,6 +1481,11 @@ document.getElementById("startBtn").addEventListener("click", () => {
 function endGame(clear, text) {
   game.state = clear ? "clear" : "over";
   const ov = document.getElementById("overlay");
+  // タイトル画面だけの部品（操作説明・ダウンロード）は隠す。
+  document.getElementById("howTo").classList.add("hidden");
+  document.getElementById("stageNote").classList.add("hidden");
+  document.getElementById("downloadLinks").classList.add("hidden");
+  ov.querySelector("h1").classList.remove("titleLogo");
   ov.querySelector("h1").textContent = clear ? "🎉 クリア！" : "💀 やられてしまった…";
   document.getElementById("overlayText").innerHTML = text;
   document.getElementById("startBtn").textContent =

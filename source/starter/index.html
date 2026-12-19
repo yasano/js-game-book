@@ -107,14 +107,65 @@ JavaScriptはスクリプト（ブロックの並び）に当たるよ。
 
       <!-- つぎにやりたくなったら：物語 -->
       <div id="overlay">
-        <h1>⚔ Knight and Slime ⚔</h1>
-        <p id="overlayText">スライムの大群が せめてきた！<br>
-          ◀ ▶ で あるく ／ ジャンプボタンで とぶ（空中でもう一度で二段ジャンプ）／
-          ⚔ボタンで きる（続けて押すと3回連続攻撃）<br>
-          キーボード： ← → あるく、↑ ジャンプ、
-          スペースキーで こうげき、
-          Z・X・C・Vキー（雷・火・氷・回復。1・2・3・4キーや魔法の絵のタップでも同じ）で 魔法をそのまま使う<br>
-          ステージは3つ！ 各ステージのボスを倒して進もう</p>
+        <!-- タイトルの文字。span は「文字の一部分に名前を付ける」タグで、
+             Knight と Slime と and を別々に飾れるように分けている。
+             見た目（色・影・縁取り）は style.css の .titleLogo が決める。 -->
+        <h1 class="titleLogo"><span class="logoSword">⚔</span>
+          <span class="logoWord">Knight</span>
+          <span class="logoAnd">and</span>
+          <span class="logoWord">Slime</span>
+          <span class="logoSword">⚔</span></h1>
+        <p id="overlayText">スライムの大群が せめてきた！</p>
+
+        <!-- 操作説明。section は「意味のまとまり」を表すタグで、
+             タッチとキーボードを2つのカードに分けている。
+             1行に全部書くと長くて読みにくいので、
+             「押すもの」と「何が起きるか」を1行ずつ並べた形だよ。
+             class="key" の span は、キーの形をした小さな札。 -->
+        <div id="howTo">
+          <section class="howCard">
+            <h2>📱 タッチ</h2>
+            <div class="howRow">
+              <span class="key">◀</span><span class="key">▶</span>
+              <span class="howWhat">あるく</span>
+            </div>
+            <div class="howRow">
+              <span class="key keyWide">ジャンプ</span>
+              <span class="howWhat">とぶ（空中でもう一度で二段ジャンプ）</span>
+            </div>
+            <div class="howRow">
+              <span class="key keyWide">⚔ こうげき</span>
+              <span class="howWhat">きる（続けて押すと3回連続攻撃）</span>
+            </div>
+            <div class="howRow">
+              <span class="key">⚡</span><span class="key">🔥</span>
+              <span class="key">❄</span><span class="key">💚</span>
+              <span class="howWhat">魔法の絵をタップ</span>
+            </div>
+          </section>
+
+          <section class="howCard">
+            <h2>⌨ キーボード</h2>
+            <div class="howRow">
+              <span class="key">←</span><span class="key">→</span>
+              <span class="howWhat">あるく</span>
+              <span class="key">↑</span>
+              <span class="howWhat">ジャンプ</span>
+            </div>
+            <div class="howRow">
+              <span class="key keyWide">スペース</span>
+              <span class="howWhat">こうげき（続けて押すと3回連続攻撃）</span>
+            </div>
+            <div class="howRow howMagic">
+              <span class="magicKey"><span class="key">Z</span>⚡雷</span>
+              <span class="magicKey"><span class="key">X</span>🔥火</span>
+              <span class="magicKey"><span class="key">C</span>❄氷</span>
+              <span class="magicKey"><span class="key">V</span>💚回復</span>
+            </div>
+            <div class="howNote">魔法はそのまま出るよ（1・2・3・4キーでも同じ）</div>
+          </section>
+        </div>
+        <p id="stageNote">ステージは3つ！ 各ステージのボスを倒して進もう</p>
         <button id="startBtn">▶ スタート</button>
         <!-- ダウンロードのリンク。
              a タグは「別の場所への案内（リンク）」を作るタグで、
