@@ -32,13 +32,16 @@ def patches(mid, notes):
                    for i, p in enumerate(missions[mid]["patches"]))
 
 CSS = """
-/* 余白は左右対称（11.5mmずつ）。中綴じ両面では偶数ページののど側が逆になるため、
-   左14mm・右9mmのような非対称余白だと偶数ページでのど側が狭くなる。
-   左右合計23mmは従来どおりで、内容幅167mmは変えていない（ページ数に影響しない）。 */
-@page { size: 190mm 240mm; margin: 9mm 11.5mm 11mm 11.5mm; }
+/* B5（182×257mm）2穴バインダー用（2026-12-19、浅野さん決定）。
+   2穴は紙の端から9〜15mmの範囲に開くため、綴じ側の余白は20mm取る。
+   両面印刷では綴じ側が表と裏で左右入れ替わる：奇数ページ（:right）は左20mm・右10mm、
+   偶数ページ（:left）は左10mm・右20mm。内容幅152mm。 */
+@page { size: 182mm 257mm; margin: 9mm 10mm 11mm 20mm; }
+@page :right { margin: 9mm 10mm 11mm 20mm; }
+@page :left { margin: 9mm 20mm 11mm 10mm; }
 @page :first { margin: 0; }
 * { box-sizing: border-box; }
-body { font-family: "Noto Sans CJK JP", sans-serif; color: #22304a; font-size: 11.2pt; line-height: 1.58; margin: 0; }
+body { font-family: "Noto Sans CJK JP", sans-serif; color: #22304a; font-size: 11.7pt; line-height: 1.64; margin: 0; }
 h1,h2,h3 { line-height: 1.35; }
 ruby rt { font-size: 0.52em; color: #5a6b8a; }
 .page { page-break-after: auto; }
@@ -59,12 +62,12 @@ img.shot { width: 84%; display: block; border-radius: 10px; border: 3px solid #b
 .map-arrow { text-align: center; color: #e67e22; font-weight: bold; font-size: 11pt; margin: -5px 0; line-height: 1.2; }
 .caption { text-align: center; color: #5a6b8a; font-size: 10pt; margin-top: -4px; }
 /* 表紙は案B（白・入門書）で確定（2026-12-19に選択） */
-.cover { background: #fff; color: #1b2a4a; margin: 0; padding: 18mm 16mm 0; width: 190mm; height: 239.5mm; position: relative; }
+.cover { background: #fff; color: #1b2a4a; margin: 0; padding: 20mm 16mm 0 22mm; width: 182mm; height: 256.5mm; position: relative; }
 .cover .label { color: #27ae60; letter-spacing: .35em; font-size: 10pt; font-weight: bold; }
 .cover h1 { font-size: 42pt; line-height: 1.4; margin-top: 8mm; font-weight: 900; }
 .cover h1 .js { background: linear-gradient(transparent 62%, #ffe066 62%); }
-.cover .band { position: absolute; left: 0; right: 0; bottom: 0; height: 52mm;
-  background: #27ae60; color: #fff; padding: 10mm 16mm; }
+.cover .band { position: absolute; left: 0; right: 0; bottom: 0; height: 56mm;
+  background: #27ae60; color: #fff; padding: 11mm 16mm 10mm 22mm; }
 .cover .band .sub { font-size: 20pt; font-weight: bold; letter-spacing: .06em; }
 .cover .band small { display: block; margin-top: 3mm; font-size: 10.5pt;
   letter-spacing: .25em; color: #d8f3e3; }
@@ -91,7 +94,7 @@ img.shot { width: 84%; display: block; border-radius: 10px; border: 3px solid #b
 .check { background: #eaf4ff; border: 2.5px solid #7ec8f7; border-radius: 12px;
   padding: 7px 13px; margin: 9px 0; }
 .check b { color: #1b6ac9; }
-table { border-collapse: collapse; width: 100%; margin: 5px 0 8px; font-size: 11.2pt; }
+table { border-collapse: collapse; width: 100%; margin: 5px 0 8px; font-size: 11.7pt; }
 th, td { border: 2px solid #bcd6f2; padding: 4px 9px; text-align: left; }
 th { background: #dceeff; color: #1b2a4a; }
 .key { display: inline-block; background: #22304a; color: #fff; border-radius: 7px;
@@ -203,8 +206,7 @@ pages.append(f"""
   </div>
 </div>""")
 
-# 表紙の裏面は空ページ（中綴じ前提）
-pages.append('<div class="page newpage" style="height:200mm"></div>')
+# B5バインダー用：表紙の裏面に空ページは入れない（表紙が1ページ目、次がミッションマップ）
 
 # ミッションマップ（目次）
 pages.append(f"""
@@ -1669,7 +1671,7 @@ def add_ruby(page):
         out.append("".join(segs))
     return "".join(out)
 
-# 中綴じ用に4の倍数へそろえる（現在80ページ。増減したら空ページで調整）
+# B5バインダー用（80ページ前後。両面で40枚前後、100枚収容に十分入る）
 pages = [add_ruby(p) for p in pages]
 
 

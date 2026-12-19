@@ -3,8 +3,7 @@
 //   node print_booklet.cjs --private  booklet-private.html -> files/Knight-and-Slime-プログラミング入門-非公開版.pdf
 // 先に make_booklet.py（非公開版は --private 付き）でHTMLを生成しておくこと。
 //
-// フッター「<タイトル> - N -」は3ページ目以降だけに付ける
-// （表紙と表紙裏の空ページには付けない）。
+// フッター「<タイトル> - N -」は2ページ目以降だけに付ける（表紙には付けない）。
 // Chromium の displayHeaderFooter は全ページ一律で消し分けできないため、
 // 1) フッター無しのベースPDFを印刷し、
 // 2) フッターだけの重ね刷り用PDFを作って、
@@ -23,7 +22,7 @@ const HTML_NAME = PRIVATE ? "booklet-private.html" : "booklet.html";
 const OUT = PRIVATE
   ? "/home/hatch/workspace/goals/5-pwa/files/Knight-and-Slime-プログラミング入門-非公開版.pdf"
   : "/home/hatch/workspace/goals/5-pwa/files/Knight-and-Slime-プログラミング入門.pdf";
-const SKIP_PAGES = 2; // 表紙＋表紙裏（空ページ）
+const SKIP_PAGES = 1; // 表紙（1ページ目）だけ。B5バインダー用で表紙裏の空ページなし
 
 function bookTitle() {
   const src = fs.readFileSync(path.join(HIDDEN, "make_booklet.py"), "utf-8");
@@ -44,8 +43,8 @@ function bookTitle() {
                   { waitUntil: "networkidle" });
   await page.pdf({
     path: basePdf,
-    width: "190mm", height: "240mm", printBackground: true,
-    displayHeaderFooter: false,
+    width: "182mm", height: "257mm", printBackground: true,
+    displayHeaderFooter: false, preferCSSPageSize: true,
   });
 
   const total = parseInt(execFileSync(
@@ -57,17 +56,17 @@ function bookTitle() {
     `<div class="fpage"><div class="footer">${title}　- ${i + SKIP_PAGES + 1} -</div></div>`
   ).join("");
   await page.setContent(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><style>
-    @page { size: 190mm 240mm; margin: 0; }
+    @page { size: 182mm 257mm; margin: 0; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Noto Sans CJK JP", sans-serif; }
-    .fpage { position: relative; width: 190mm; height: 240mm; page-break-after: always; }
+    .fpage { position: relative; width: 182mm; height: 257mm; page-break-after: always; }
     .fpage:last-child { page-break-after: auto; }
     .footer { position: absolute; left: 0; right: 0; bottom: 6.5mm;
               text-align: center; font-size: 9pt; color: #8494b3; }
   </style></head><body>${footers}</body></html>`, { waitUntil: "networkidle" });
   await page.pdf({
     path: overlayPdf,
-    width: "190mm", height: "240mm", printBackground: true,
+    width: "182mm", height: "257mm", printBackground: true,
     displayHeaderFooter: false,
     margin: { top: "0", bottom: "0", left: "0", right: "0" },
   });
