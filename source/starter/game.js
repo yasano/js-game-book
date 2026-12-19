@@ -125,9 +125,9 @@
 // Scratchでいう『変数』に近い設定の集まり。ただし中身はオブジェクトのプロパティ。
 const SETTINGS = {
   enemyMax: 3,      // てきが 一度に出る 最大の数。大きくすると画面が敵だらけになる
-  enemySpeed: 40,   // てきの はやさ。大きくすると敵が速く迫ってくる
+  enemySpeed: 48,   // てきの はやさ。大きくすると敵が速く迫ってくる
   swordDamage: 30,  // けんの ダメージ（主人公の攻撃力）。大きくすると少ない回数で倒せる
-  heroSpeed: 270,   // 主人公の はやさ。大きくすると速く走れる
+  heroSpeed: 340,   // 主人公の はやさ。大きくすると速く走れる
   jumpPower: 640,   // ジャンプの つよさ。大きくすると高く跳べる
   heroHp: 100,      // 主人公の体力。大きくすると何回当たっても大丈夫になる
   knockback: 300,   // 敵を吹き飛ばす強さ。大きくすると遠くまで飛ぶ（ボスには効かない）
@@ -1792,7 +1792,7 @@ function updateHero(h, input, dt) {
   h.lunge = Math.max(0, (h.lunge || 0) - dt);
   h.invuln = Math.max(0, h.invuln - dt);
   const move = STEP.move ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
-  h.vx = move * settingNum("heroSpeed", 270, 10, 1200);
+  h.vx = move * settingNum("heroSpeed", 340, 10, 1200);
 
   if (move !== 0) {
     h.dir = move;
@@ -1938,8 +1938,9 @@ function hurtHero(h, dmg, fromX) {
 // ---------- 更新 ----------
 
 // updateBoss：ボス1体の動きを進める関数。技は3通りをランダムに出す。
-// ①突進（ためてから速く進む）②飛び道具（弾を撃つ）
+// ①突進（ためてから速く進む）②弾を撃つ
 // ③大ジャンプ（跳んで主人公の近くに落ちる）。技と技の間は近づいてくる。
+// 技にはボスごとに名前が付いていて、出すときに画面に表示される。
 
 // JavaScriptとしては：
 // Math.random() は0以上1未満の数を返す。Math.floor(... * 3) で
@@ -1987,12 +1988,18 @@ function updateBoss(e, dirToHero, sp, dt) {
     const moves = ["charge", "shoot", "jump"];
     e.action = moves[Math.floor(Math.random() * moves.length)];
     e.lastBossAction = e.action;
+    const moveNames = {
+      boss:  { charge: "ロイヤルチャージ", shoot: "クラウンショット", jump: "ロイヤルプレス" },
+      boss2: { charge: "フレイムチャージ", shoot: "フレイムブラスト", jump: "バーニングプレス" },
+      boss3: { charge: "ダークネスチャージ", shoot: "デーモンブラスト", jump: "メテオプレス" },
+    };
+    e.lastBossMoveName = (moveNames[e.kind] || moveNames.boss)[e.action];
     e.actionDir = dirToHero;
     e.actionTimer = settingNum("bossWait", 2.4, 0.3, 10) + Math.random() * 1.2;
 
     if (e.action === "charge") {
       e.actionTime = 1.0;
-      showMessage("⚠ ボスの突進！ ⚠", 0.9);
+      showMessage("⚠ " + e.lastBossMoveName + "！ ⚠", 1.1);
       playSound("swing");
     } else if (e.action === "shoot") {
       e.actionTime = 0.6;
@@ -2001,12 +2008,12 @@ function updateBoss(e, dirToHero, sp, dt) {
       const len = Math.hypot(dx, dy) || 1;
       game.projectiles.push({ x: e.x, y: e.y - 90,
         vx: dx / len * 270, vy: dy / len * 270, life: 3.2 });
-      showMessage("⚠ ボスの飛び道具！ ⚠", 0.9);
+      showMessage("⚠ " + e.lastBossMoveName + "！ ⚠", 1.1);
       playSound("magic");
     } else {
       e.actionTime = 1.2;
       e.vy = -640;
-      showMessage("⚠ ボスの大ジャンプ！ ⚠", 0.9);
+      showMessage("⚠ " + e.lastBossMoveName + "！ ⚠", 1.1);
       playSound("jump");
     }
 
@@ -2149,7 +2156,7 @@ function update(dt) {
       // Scratch対応：スライムの跳ねる速さの波は Math.sin で作る（滑らかな上下）。
       e.hop += dt * (e.kind === "fast" ? 11 : 7);
       const dirToHero = game.hero.x > e.x ? 1 : -1;
-      const sp = settingNum("enemySpeed", 40, 1, 600) * (e.speedMul || e.type.speedMul);
+      const sp = settingNum("enemySpeed", 48, 1, 600) * (e.speedMul || e.type.speedMul);
 
       if (isBoss(e)) {
         updateBoss(e, dirToHero, sp, dt);
@@ -2203,7 +2210,7 @@ function update(dt) {
     game.enemies = game.enemies.filter(e => !e.dead);
 
     for (const pr of game.projectiles) {
-      // ボスの飛び道具（弾）を進める繰り返し。主人公に近づいたら当たる。
+      // ボスの弾を進める繰り返し。主人公に近づいたら当たる。
       // 弾の寿命 life が尽きるか、画面の外へ出たら消える。
       pr.life -= dt;
       pr.x += pr.vx * dt;
@@ -2370,7 +2377,7 @@ function drawBackground() {
   const moff = (game.hero.x * 0.06) % 560;
 
   for (let i = -1; i < 4; i++) {
-    const mx = i * 560 - moff, peak = 150 + rnd(i + 40) * 60;
+    const mx = i * 560 - moff, peak = 150 + rnd(i - Math.floor(game.hero.x * 0.06 / 560) + 40) * 60; // 折り返しても同じ山の形になるよう、世界の番号で決める
     ctx.fillStyle = bg.mountain;
     ctx.beginPath();
     ctx.moveTo(mx - 60, GROUND_Y + 10);
@@ -2431,7 +2438,7 @@ function drawBackground() {
 
   if (night) { // 魔王城のシルエットと窓の明かり
     ctx.fillStyle = "#1a2244";
-    const cx0 = 640 - (game.hero.x * 0.18) % 60;
+    const cx0 = 680 - game.hero.x * 0.08; // 剰余で折り返すと城が跳ぶので、なめらかにずらすだけにする
     ctx.fillRect(cx0, GROUND_Y - 190, 220, 200);
 
     for (const [tx, tw, th] of [[cx0 - 46, 56, 280], [cx0 + 210, 56, 280], [cx0 + 78, 64, 340]]) {

@@ -247,9 +247,9 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
   </ul>
   <table>
     <tr><th>ステージ</th><th>場所</th><th>ボス</th><th>ボスの動き</th></tr>
-    <tr><td><b>1</b></td><td>草原</td><td>👑 王冠スライム（体力550）</td><td>右側から現れて、突進・飛び<ruby>道具<rt>どうぐ</rt></ruby>・大ジャンプをランダムに出す</td></tr>
-    <tr><td><b>2</b></td><td>夕焼けの丘</td><td>🔥 <ruby>炎<rt>ほのお</rt></ruby>の角スライム（体力800）</td><td>右側から現れて、突進・飛び道具・大ジャンプをランダムに出す</td></tr>
-    <tr><td><b>3</b></td><td>夜の<ruby>魔王<rt>まおう</rt></ruby>城</td><td>😈 魔王スライム（体力5000）</td><td>右側から現れて、突進・飛び道具・大ジャンプをランダムに出す</td></tr>
+    <tr><td><b>1</b></td><td>草原</td><td>👑 王冠スライム（体力550）</td><td>右側から現れて、ロイヤルチャージ・クラウンショット・ロイヤルプレスをランダムに出す</td></tr>
+    <tr><td><b>2</b></td><td>夕焼けの丘</td><td>🔥 <ruby>炎<rt>ほのお</rt></ruby>の角スライム（体力800）</td><td>右側から現れて、フレイムチャージ・フレイムブラスト・バーニングプレスをランダムに出す</td></tr>
+    <tr><td><b>3</b></td><td>夜の<ruby>魔王<rt>まおう</rt></ruby>城</td><td>😈 魔王スライム（体力5000）</td><td>右側から現れて、ダークネスチャージ・デーモンブラスト・メテオプレスをランダムに出す</td></tr>
   </table>
   <table>
     <tr><th><ruby>魔法<rt>まほう</rt></ruby></th><th>ゲージ</th><th>効果</th></tr>
@@ -617,7 +617,7 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
   <p><ruby>保存<rt>ほぞん</rt></ruby>して再読み込みし、左右に動かしてみよう。</p>
   <div class="advanced"><h3>★ 自分で1行書いてみよう</h3>
   <p>スイッチを入れるだけじゃなく、数字も1つ自分で変えてみよう。game.js の上の方にある
-  <b>heroSpeed: 270,</b>（<ruby>主人公<rt>しゅじんこう</rt></ruby>のはやさ）を探して、<b>heroSpeed: 380,</b> に書きかえて保存し、再読み込みしてみよう。
+  <b>heroSpeed: 340,</b>（<ruby>主人公<rt>しゅじんこう</rt></ruby>のはやさ）を探して、<b>heroSpeed: 460,</b> に書きかえて保存し、再読み込みしてみよう。
   主人公が速く走るようになったら成功だ。速すぎたら、好きな数字に直してOK。
   これが「自分が書いた<ruby>命令<rt>めいれい</rt></ruby>でゲームが変わる」体験だよ。数字の<ruby>意味<rt>いみ</rt></ruby>はミッション9でくわしくやるね。</p></div>
   <div class="point"><div class="point-head">★ ポイント</div>
@@ -997,9 +997,9 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   <p class="step">ステップ2：敵を速くする</p>
   
 <div class="codepair">
-  <div class="code before"><div class="codelabel">まえ</div><pre>  enemySpeed: 40,   // てきの はやさ。大きくすると敵が速く迫ってくる</pre></div>
+  <div class="code before"><div class="codelabel">まえ</div><pre>  enemySpeed: 48,   // てきの はやさ。大きくすると敵が速く迫ってくる</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
-  <div class="code after"><div class="codelabel">あと</div><pre>  enemySpeed: 50,   // てきの はやさ。大きくすると敵が速く迫ってくる</pre></div>
+  <div class="code after"><div class="codelabel">あと</div><pre>  enemySpeed: 60,   // てきの はやさ。大きくすると敵が速く迫ってくる</pre></div>
   <p class="codenote">スライムの近づく速さが上がる。ドキドキ感アップ！</p>
 </div>
   <p class="step">ステップ3：<ruby>剣<rt>けん</rt></ruby>を強くする</p>
@@ -1018,7 +1018,7 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
     <tr><td>enemyMax</td><td>敵の数。多いほど大変！</td><td>1〜8</td></tr>
     <tr><td>enemySpeed</td><td>敵の速さ</td><td>30〜130</td></tr>
     <tr><td>swordDamage</td><td><ruby>剣<rt>けん</rt></ruby>のダメージ。90にすると一撃！</td><td>10〜90</td></tr>
-    <tr><td>heroSpeed</td><td><ruby>主人公<rt>しゅじんこう</rt></ruby>の速さ</td><td>180〜380</td></tr>
+    <tr><td>heroSpeed</td><td><ruby>主人公<rt>しゅじんこう</rt></ruby>の速さ</td><td>220〜480</td></tr>
     <tr><td>jumpPower</td><td>ジャンプの高さ</td><td>480〜820</td></tr>
     <tr><td>heroHp</td><td>主人公の<ruby>体力<rt>たいりょく</rt></ruby>。多いほど何回当たっても大丈夫</td><td>50〜300</td></tr>
   </table>
@@ -1138,7 +1138,7 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   <div class="code before"><div class="codelabel">まえ</div><pre>const BOSS_ON = false;</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
   <div class="code after"><div class="codelabel">あと</div><pre>const BOSS_ON = true;</pre></div>
-  <p class="codenote">決まった数を倒すと、そのステージのボスが画面の右側から現れるようになるよ。ボスは突進・飛び道具・大ジャンプの3つの技をランダムに出すよ。ステージ1は王冠スライム、2は<ruby>炎<rt>ほのお</rt></ruby>の角スライム、3は<ruby>魔王<rt>まおう</rt></ruby>スライムだ。</p>
+  <p class="codenote">決まった数を倒すと、そのステージのボスが画面の右側から現れるようになるよ。ボスの技には名前が付いていて、出すときに画面に表示されるよ。王冠スライムはロイヤルチャージ・クラウンショット・ロイヤルプレス、<ruby>炎<rt>ほのお</rt></ruby>の角スライムはフレイムチャージ・フレイムブラスト・バーニングプレス、<ruby>魔王<rt>まおう</rt></ruby>スライムはダークネスチャージ・デーモンブラスト・メテオプレスだ。ステージ1は王冠スライム、2は炎の角スライム、3は魔王スライムだ。</p>
 </div>
   <img class="shot" src="shots/book-enemies.png">
   <p class="caption">スライム、はやいスライム、王冠スライムが勢ぞろい</p>
@@ -1248,7 +1248,7 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
     <tr><td><b>castTime</b>（詠唱と余韻の長さ・秒）</td><td>ためてから出て、魔法の姿と余韻が長く残る</td><td>すぐ出て、すぐ終わる</td></tr>
   </table>
   <div class="point"><div class="point-head">★ <ruby>仕組み<rt>しくみ</rt></ruby>も設定で変えられる</div>
-  <p>回復魔法、魔法の絵をタップ／キーで発動、ボスの3つの技（突進・飛び<ruby>道具<rt>どうぐ</rt></ruby>・大ジャンプ）と右側からの<ruby>登場<rt>とうじょう</rt></ruby>、
+  <p>回復魔法、魔法の絵をタップ／キーで発動、ボスの名前付きの3つの技（ロイヤルチャージなど）と右側からの<ruby>登場<rt>とうじょう</rt></ruby>、
   二段ジャンプ、3回連続攻撃、魔法の詠唱と余韻、ノックバック、無敵時間、敵と重なったときの押し合い。これらは全部、
   上の表の数字（heal・castTime・combo3Damage・bossWait・knockback・invulnTime・pushApart など）で強さや長さを変えられる設定になっているよ。
   コードの中のコメントにも「変えるとどうなるか」が書いてあるから、数字を変える前に読んでみよう。</p></div>
