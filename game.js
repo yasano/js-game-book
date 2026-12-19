@@ -272,7 +272,7 @@ const STAGES = [
     speedMul: 0.9,    // 敵の速さの倍率。大きくすると敵が速く迫ってくる
     spawnInterval: 1.8, // 敵が出てくる間隔（秒）。小さくすると次々出てくる
     fastRate: 0.15,   // はやいスライムの割合（0〜1）。大きくすると速い敵が増える
-    bossHp: 550,      // ボスの体力。大きくするとボス戦が長くなる
+    bossHp: 1100,     // ボスの体力。大きくするとボス戦が長くなる
     bossSpeed: 0.5,   // ボスの速さの倍率。大きくするとボスが速く動く
     bg: { sky: ["#8fd0f5", "#c4e9fb", "#e6f7e4", "#f4fbe9"], sun: "#ffdf4d",
           sunX: 862, sunY: 74, sunR: 36, cloud: "rgba(255,255,255,.95)",
@@ -289,7 +289,7 @@ const STAGES = [
     speedMul: 0.95,   // 敵の速さの倍率
     spawnInterval: 1.65, // 敵が出てくる間隔（秒）
     fastRate: 0.28,   // はやいスライムの割合（0〜1）
-    bossHp: 800,      // ボスの体力
+    bossHp: 1600,     // ボスの体力
     bossSpeed: 0.7,   // ボスの速さの倍率
     bg: { sky: ["#5a4a9e", "#c95a7e", "#f58a4c", "#ffd98a"], sun: "#ff9a3c",
           sunX: 480, sunY: 300, sunR: 62, cloud: "rgba(255,205,170,.9)",
@@ -346,7 +346,7 @@ function stageCfg() {
     speedMul: num(c.speedMul, 1, 0.1, 5),
     spawnInterval: num(c.spawnInterval, 1.5, 0.2, 10),
     fastRate: num(c.fastRate, 0.35, 0, 1),
-    bossHp: Math.round(num(c.bossHp, 550, 1, 99999)),
+    bossHp: Math.round(num(c.bossHp, 1100, 1, 99999)),
     bossSpeed: num(c.bossSpeed, 0.55, 0.05, 3),
   });
 }
@@ -1264,8 +1264,8 @@ function spriteReady(key) {
 const ENEMY_TYPES = {
   slime: { hp: 90,  speedMul: 1.0, scale: 0.78, color: "#57cc5e", dark: "#2e8b3a", touch: 9 },
   fast:  { hp: 50,  speedMul: 1.5, scale: 0.58, color: "#ff9f2e", dark: "#c96a00", touch: 8 },
-  boss:  { hp: 550, speedMul: 0.5, scale: 2.05, color: "#b04df0", dark: "#6d1fa8", touch: 18 },
-  boss2: { hp: 800, speedMul: 0.7,  scale: 2.05, color: "#ee5428", dark: "#a02414", touch: 20 },
+  boss:  { hp: 1100, speedMul: 0.5, scale: 2.05, color: "#b04df0", dark: "#6d1fa8", touch: 18 },
+  boss2: { hp: 1600, speedMul: 0.7,  scale: 2.05, color: "#ee5428", dark: "#a02414", touch: 20 },
   boss3: { hp: 5000, speedMul: 0.45, scale: 2.35, color: "#604e96", dark: "#302058", touch: 22 },
 };
 
@@ -2414,9 +2414,13 @@ function roundRect(x, y, w, h, r) {
 
 // JavaScriptとしては：
 // createLinearGradient は、色が少しずつ変わる塗り方を作る関数。
-// % を使って模様を繰り返し、主人公の位置で少しずらすことで、
-// 遠くのものはゆっくり、近くのものは速く動くように見せている。
-// これを視差スクロールというよ。
+// 主人公の位置で少しずらすことで、遠くのものはゆっくり、
+// 近くのものは速く動くように見せている。これを視差スクロールというよ。
+// 大事なのは、石や花や木の場所を「画面の何番目か」ではなく
+// 「世界の何番目か（worldTiles の n）」で決めること。画面の番号で
+// 決めると、模様が折り返すたびに石や花が入れ替わって、位置が
+// ころころ変わって見える。世界の番号なら、同じ石はずっと同じ石で、
+// 地面と一緒に少しずつ動くよ。
 // rnd は、同じ番号には毎回同じ答えを返す疑似乱数。Math.random を
 // 使うと毎フレーム配置が変わってちらつくので、こちらを使っている。
 
@@ -2425,6 +2429,28 @@ function roundRect(x, y, w, h, r) {
 // 背景の絵と、実際に乗れる足場は
 // 別物。足場は updateHero の着地判定とセットで作ろう。
 // つぎにやりたくなったら：地形
+
+// worldTiles：地面や木を置く「世界のマス」を並べる関数。
+// scroll は今どれだけずれているか、tileWidth はマスの横幅、
+// margin は画面の外に余分に用意する幅。
+// 返ってくる n は世界の番号で、主人公が動いても変わらない。
+// x は画面での位置で、scroll の分だけ少しずつ動く。
+// だから同じ番号の石や花は、地面と一緒に動いて、途中で
+// 別の石や花に入れ替わったりしない。
+// JavaScriptとしては：Math.floor は小数点以下を切り捨てる関数。
+// 配列にオブジェクトを push（追加）して、まとめて返している。
+function worldTiles(scroll, tileWidth, margin) {
+  const tiles = [];
+  const first = Math.floor((scroll - margin) / tileWidth);
+  const last = Math.floor((scroll + W + margin) / tileWidth);
+
+  for (let n = first; n <= last; n++) {
+    tiles.push({ n: n, x: n * tileWidth - scroll });
+  }
+
+  return tiles;
+}
+
 function drawBackground() {
   const bg = stageCfg().bg;
   const night = game.stage === 3;
@@ -2519,11 +2545,10 @@ function drawBackground() {
   return v - Math.floor(v);
   };
 
-  // 遠景の山（淡い青緑、雪の頂）
-  const moff = (game.hero.x * 0.06) % 560;
-
-  for (let i = -1; i < 4; i++) {
-    const mx = i * 560 - moff, peak = 150 + rnd(i - Math.floor(game.hero.x * 0.06 / 560) + 40) * 60; // 折り返しても同じ山の形になるよう、世界の番号で決める
+  // 遠景の山（淡い青緑、雪の頂）。形は世界の番号で決めるので、
+  // 移動しても同じ山の形が変わらない。
+  for (const tile of worldTiles(game.hero.x * 0.06, 560, 140)) {
+    const mx = tile.x, peak = 150 + rnd(tile.n + 40) * 60;
     ctx.fillStyle = bg.mountain;
     ctx.beginPath();
     ctx.moveTo(mx - 60, GROUND_Y + 10);
@@ -2553,20 +2578,19 @@ function drawBackground() {
   }
 
   // 遠くの丘と木立（淡い緑）
-  const off = (game.hero.x * 0.12) % 480;
   ctx.fillStyle = bg.hillFar;
 
-  for (let i = -1; i < 4; i++) {
+  for (const tile of worldTiles(game.hero.x * 0.12, 480, 120)) {
     ctx.beginPath();
-    ctx.ellipse(i * 480 - off + 240, GROUND_Y + 30, 310, 122, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(tile.x + 240, GROUND_Y + 30, 310, 122, 0, Math.PI, Math.PI * 2);
     ctx.fill();
   }
 
   ctx.fillStyle = bg.treeFar;
 
-  for (let i = 0; i < 26; i++) {
-    const tx = ((i * 173 + 40 - game.hero.x * 0.12) % (W + 120) + W + 120) % (W + 120) - 60;
-    const ty = GROUND_Y - 34 - rnd(i + 7) * 62, ts = 0.7 + rnd(i + 21) * 0.8;
+  for (const tile of worldTiles(game.hero.x * 0.12, 173, 100)) {
+    const tx = tile.x + 40;
+    const ty = GROUND_Y - 34 - rnd(tile.n + 7) * 62, ts = 0.7 + rnd(tile.n + 21) * 0.8;
     ctx.fillRect(tx - 2.5 * ts, ty, 5 * ts, 16 * ts);
     ctx.beginPath();
     ctx.moveTo(tx, ty - 34 * ts);
@@ -2607,18 +2631,18 @@ function drawBackground() {
 
   // 近くの丘（少し濃いが前景より淡く）
   ctx.fillStyle = bg.hillNear;
-  const off2 = (game.hero.x * 0.3) % 360;
 
-  for (let i = -1; i < 5; i++) {
+  for (const tile of worldTiles(game.hero.x * 0.3, 360, 120)) {
     ctx.beginPath();
-    ctx.ellipse(i * 360 - off2 + 180, GROUND_Y + 38, 238, 80, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(tile.x + 180, GROUND_Y + 38, 238, 80, 0, Math.PI, Math.PI * 2);
     ctx.fill();
   }
 
-  // 近くの木と茂み
-  for (let i = 0; i < 9; i++) {
-    const tx = ((i * 331 + 120 - game.hero.x * 0.3) % (W + 240) + W + 240) % (W + 240) - 120;
-    const ts = 0.85 + rnd(i + 55) * 0.6, ty = GROUND_Y + 6;
+  // 近くの木と茂み。大きさは世界の番号で決めるので、同じ木は
+  // 移動しても大きさが変わらない。
+  for (const tile of worldTiles(game.hero.x * 0.3, 331, 180)) {
+    const tx = tile.x + 120;
+    const ts = 0.85 + rnd(tile.n + 55) * 0.6, ty = GROUND_Y + 6;
     ctx.fillStyle = bg.trunk;
     ctx.beginPath();
     ctx.moveTo(tx - 7 * ts, ty);
@@ -2662,10 +2686,14 @@ function drawBackground() {
   dirt.addColorStop(1, bg.dirt[2]);
   ctx.fillStyle = dirt;
   ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-  const goff = (game.hero.x * 0.85) % 64;
+  // 地面の模様と石は、世界の番号で置く。主人公が動くと地面と
+  // 一緒に少しずつ動き、同じ石はずっと同じ場所から動いていく。
+  // 画面の番号で置くと、模様が折り返すたびに石が入れ替わって
+  // 位置がころころ変わって見えるので、そうしない。
+  const groundScroll = game.hero.x * 0.85;
 
-  for (let i = -2; i < W / 64 + 2; i++) {
-    const x = i * 64 - goff;
+  for (const tile of worldTiles(groundScroll, 64, 90)) {
+    const x = tile.x, i = tile.n;
     ctx.fillStyle = "rgba(0,0,0,.16)";
     ctx.beginPath();
     ctx.ellipse(x + 18 + rnd(i + 90) * 24,
@@ -2697,14 +2725,20 @@ function drawBackground() {
   ctx.fillStyle = grass;
   ctx.fillRect(0, GROUND_Y, W, 22);
   ctx.fillStyle = bg.grassTop;
-  for (let x = -64; x < W + 64; x += 64) ctx.fillRect(x - goff, GROUND_Y, 30, 6);
+  for (const tile of worldTiles(groundScroll, 64, 90)) {
+    ctx.fillRect(tile.x, GROUND_Y, 30, 6);
+  }
 
   // 草の葉と花（前景の地面際）
   ctx.lineCap = "round";
 
-  for (let i = -2; i < W / 26 + 2; i++) {
-    const x = i * 26 - (game.hero.x * 0.85) % 26, sway = Math.sin(game.time * 2.4 + i) * 2;
-    ctx.strokeStyle = i % 2 ? bg.blade[0] : bg.blade[1];
+  // 草と花も世界の番号で置く。左の花へ走っていくと、花は地面と
+  // 一緒に近づいてきて、やがて通り過ぎる。画面の番号で置くと
+  // 花がその場で揺れるだけで、近づいてこない。
+  for (const tile of worldTiles(groundScroll, 26, 60)) {
+    const x = tile.x, i = tile.n;
+    const sway = Math.sin(game.time * 2.4 + i) * 2;
+    ctx.strokeStyle = ((i % 2) + 2) % 2 ? bg.blade[0] : bg.blade[1];
     ctx.lineWidth = 2.6;
 
     for (const [dx, hgt] of [[0, 13], [6, 17], [12, 11]]) {
@@ -2719,7 +2753,7 @@ function drawBackground() {
 
     if (rnd(i + 140) > 0.78) {  // 小さな花
       const fx = x + 9, fy = GROUND_Y - 12;
-      ctx.fillStyle = ["#ff8fb2", "#ffd23f", "#ffffff"][i % 3 < 0 ? 0 : i % 3];
+      ctx.fillStyle = ["#ff8fb2", "#ffd23f", "#ffffff"][((i % 3) + 3) % 3];
 
       for (let k = 0; k < 5; k++) {
         const a = k * Math.PI * 2 / 5;
@@ -3468,4 +3502,4 @@ window.GAME = { game, SETTINGS, STEP, HERO, HERO2, MODE, BOSS_ON, keys,
                 castSelectedMagic, selectMagic, magicCfg, castMagicIndex,
                 MAGICS, heroPose, spriteReady, spriteImages, swordDamageFor, swordKnockFor, unleashMagic,
                 damageEnemy, hurtHero, spriteReady, USE_SPRITE, touchDistance, bodyDistance, update,
-                playSound, audioState, STAGES, stageCfg, advanceStage };
+                playSound, audioState, STAGES, stageCfg, advanceStage, worldTiles };

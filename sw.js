@@ -17,7 +17,7 @@
 // ファイルを全部覚え、activate（アクティベート＝使い始める時）に
 // 古い覚え書きを消し、fetch（フェッチ＝ファイルを取りに行く時）に
 // 覚えているものがあればそれを渡す、という3つの場面で働く。
-const CACHE = "kenshi-slime-v10";
+const CACHE = "kenshi-slime-v11";
 const FILES = [
   "./",
   "./index.html",
