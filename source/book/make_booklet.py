@@ -207,7 +207,15 @@ pages.append(f"""
 </div>""")
 
 # B5バインダー用：表紙（1ページ目）の裏は空白ページ（2ページ目。2026-12-19決定）
-pages.append('<div class="page newpage" style="height:200mm"></div>')
+if PRIVATE:
+    pages.append('<div class="page newpage" style="height:200mm"></div>')
+else:
+    pages.append('''<div class="page newpage" style="height:200mm; position:relative">
+  <div style="position:absolute; left:0; right:0; bottom:6mm; text-align:center">
+    <p style="font-size:11pt; color:#5a6b8a; margin:0 0 4px">ゲームはここから遊べる・ダウンロードできるよ</p>
+    <p style="font-family:'Noto Sans Mono CJK JP',monospace; font-size:17pt; font-weight:bold; color:#1b2a4a; margin:0">https://yasano.github.io/js-game-book/</p>
+  </div>
+</div>''')
 
 # ミッションマップ（目次）
 pages.append(f"""
@@ -217,7 +225,7 @@ pages.append(f"""
   全部終わると、完成版と同じゲームになって、二人{R('対戦','たいせん')}や難しさの調整までできる！</p>
   <div class="map-row"><img src="shots/complete-play.png"><div class="map-text">
     <div class="map-title">ミッション0　完成版で遊ぼう</div>
-    <p>まずは遊んで、どんなゲームになるのか覚えよう。3つのステージのボスを全部倒すのが目標だよ。</p></div></div>
+    <p>まずは遊んで、どんなゲームになるのか覚えよう。まずはステージ1のボスを倒すのが目標だよ。全クリアは、できたらでOK。</p></div></div>
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/book-title.png"><div class="map-text">
     <div class="map-title">ミッション1〜4　キャラクターを作ろう</div>
@@ -233,11 +241,11 @@ pages.append(f"""
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/stage4-hero.png"><div class="map-text">
     <div class="map-title">ミッション10　自分のキャラクターにしよう</div>
-    <p>用意してある絵に差し替えて、名前も自分の好きな名前にできる。</p></div></div>
+    <p>主人公の名前を、自分の好きな名前にできる。（絵の差し替えはミッション2でやるよ）</p></div></div>
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/book-magic.png"><div class="map-text">
-    <div class="map-title">ミッション11　はやいスライムと、雷の{R('魔法','まほう')}と、ボス</div>
-    <p>新しい敵と{R('魔法','まほう')}とボスを足して、完成版と同じゲームになる。</p></div></div>
+    <div class="map-title">ミッション11　はやいスライムと、{R('魔法','まほう')}4種類と、ボス</div>
+    <p>新しい敵と{R('魔法','まほう')}（雷・火・氷・回復）とボスを足して、完成版と同じゲームになる。</p></div></div>
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/book-versus.png"><div class="map-text">
     <div class="map-title">ミッション12　二人{R('対戦','たいせん')}モードにしよう</div>
@@ -256,7 +264,7 @@ pages.append(f"""
 pages.append(f"""
 <div class="page">
   <div class="mission-head"><div class="mission-no">はじめに</div><h2>道具と言葉、そしてフォルダの地図</h2></div>
-  <p>ミッションで使う道具と言葉を、先にそろえておこう。分からなくなったら、このページに戻ってきてね。</p>
+  <p>ここは参照用のページだよ。先に全部覚えなくて大丈夫。ミッションで分からない言葉が出てきたら、このページに戻ってきてね。</p>
   <table>
     <tr><th>言葉</th><th>意味</th></tr>
     <tr><td><b>ファイル</b></td><td>コンピューターの中の1つのまとまり。ゲーム本体も絵も、1つ1つがファイルだよ。</td></tr>
@@ -363,12 +371,12 @@ pages.append(f"""
 pages.append(f"""
 <div class="page">
   <div class="mission-head"><div class="mission-no">はじめに</div><h2>この本の使い方</h2></div>
-  <p>きみが受け取ったセットは3つあります。</p>
+  <p>きみが使うものは、主にこの2つだよ。</p>
   <table>
     <tr><th>もの</th><th>中身</th></tr>
     <tr><td><b>完成版フォルダ</b></td><td>最後まで遊べる見本のゲーム。ボスも{R('魔法','まほう')}も入っている</td></tr>
     <tr><td><b>スターターフォルダ</b></td><td>きみが{R('改造','かいぞう')}していくゲーム。ミッションは全部ここでやる</td></tr>
-    <tr><td><b>基礎の本</b></td><td>JavaScriptの基本が書いてある本。分からない言葉が出たら開いてみよう</td></tr>
+    <tr><td><b>基礎の本</b>（ある場合）</td><td>JavaScriptの基本が書いてある本。もらっていたら、分からない言葉が出たときに開いてみよう。無くてもこの本だけで進められるよ</td></tr>
   </table>
   <div class="goal"><b>進め方の約束</b><br>
   ミッションは0→1→2→…→13の順にやろう。1つ終わるごとにゲームを開く。動くことを確かめてから、次へ進もう。
@@ -407,14 +415,14 @@ if PRIVATE:
     <li>zip（フォルダを1つのファイルにまとめたもの）をダブルクリックすると、<b>スターター</b>フォルダと<b>完成版</b>フォルダが出てくる（解凍＝元に戻すこと）。うまく出てこないときは、大人の人に手伝ってもらおう。</li>
     <li>フォルダの中身は、そのままの形で置いておこう。ファイルの名前や場所を変えると、ゲームが読み込めなくなるよ。</li>
     <li>遊ぶときは、フォルダの中の <b>index.html</b> をダブルクリックすると、ブラウザ（表示する道具）でゲームが開くよ。完成版も同じ開き方だ。</li>
-    <li>書きかえるときは、VS Codeで<b>スターターフォルダごと</b>開こう（開き方は前のページ）。ファイル1つだけを取り出して開かないこと。</li>
+    <li>書きかえるときは、VS Codeで<b>スターターフォルダごと</b>開こう（開き方はあとのページ）。ファイル1つだけを取り出して開かないこと。</li>
   </ul>
   <div class="point"><div class="point-head">★ iPhoneではどうするの？</div>
   <p>作る作業（コードの書きかえ）は、ラズパイかパソコンでやるのが基本だよ。
   iPhoneは、できあがったゲームを遊んで確かめる場所だと思ってね。
   iPhoneで開くには大人の人の準備が必要で、開き方は家の環境によって違うから、この本では決まった手順は書かないよ。
   開けたときは、画面のボタン（◀ ▶ ジャンプ ⚔ まほう）で遊べる。横向きにすると画面いっぱいに大きくなるよ。縦向きのときは、ボタンの置き場が画面の下に出るよ。</p></div>
-  <div class="goal"><b>フォルダの中身（地図は前のページ）</b><br>
+  <div class="goal"><b>フォルダの中身（地図はあとのページ）</b><br>
   大事な3ファイルは <b>index.html</b>（置く）・<b>style.css</b>（見た目）・<b>game.js</b>（動き）。
   ミッションで書きかえるのは、ほとんど game.js だよ。<b>sprites</b> フォルダはキャラクターの絵で、自分の絵にするときだけ触るよ。
   <b>はじめて.html</b> は最小サンプル、<b>icon-192.png／icon-512.png</b> はアイコンの絵、
@@ -432,7 +440,7 @@ else:
       <div class="qrbox">
         <p class="small">ブラウザの上の欄に、このURL（インターネットの住所）を打とう</p>
         <div class="url" style="font-size:16pt; font-weight:bold; margin:14px 0;">https://yasano.github.io/js-game-book/</div>
-        <p class="small">スターター.zip も同じページからダウンロードできるよ</p>
+        <p class="small">開いたゲームのタイトル画面の下に「⬇ スターターをダウンロード」と「📖 本のPDF」のリンクがあるよ。押すだけでダウンロードできる。</p>
         <p class="small" style="margin-top:16px;">打ち間違えやすいところ：<b>yasano</b> のあとの点、<b>js-game-book</b> の間のハイフン（-）だよ。<br>
         最後の <b>/</b>（スラッシュ）まで打とう。</p>
         <p class="small" style="margin-top:12px;">開けたら、まずそのまま遊んでみよう。<br>
@@ -441,12 +449,12 @@ else:
       <p class="step">ダウンロードの手順</p>
       <ul>
         <li>上のURLを開くと、ゲームのページが出るよ。そのままブラウザでも遊べる。</li>
-        <li>改造用に、<b>スターター.zip</b> をダウンロードしよう。</li>
+        <li>改造用に、タイトル画面の下の「⬇ スターターをダウンロード」を押して <b>スターター.zip</b> をダウンロードしよう。</li>
         <li>ダウンロードしたzip（フォルダを1つにまとめたファイル）をダブルクリックすると、<b>スターター</b>フォルダが出てくる（解凍＝元に戻すこと）。</li>
         <li>フォルダの中の <b>index.html</b> をダブルクリックすればゲームが開くよ。</li>
         <li>iPhoneで遊びたいときは、URLをSafari（iPhoneのブラウザ）で開いて、共有ボタンから「ホーム画面に追加」を選ぼう。アプリ（道具のプログラム）みたいに全画面（画面いっぱい）で遊べるよ。</li>
       </ul>
-      <div class="goal"><b>フォルダの中身（地図は前のページ）</b><br>
+      <div class="goal"><b>フォルダの中身（地図はあとのページ）</b><br>
       大事な3ファイルは <b>index.html</b>（置く）・<b>style.css</b>（見た目）・<b>game.js</b>（動き）。
       ミッションで書きかえるのは、ほとんど game.js だよ。<b>sprites</b> フォルダはキャラクターの絵で、自分の絵にするときだけ触るよ。
       <b>はじめて.html</b> は最小サンプル、<b>icon-192.png／icon-512.png</b> はホーム画面のアイコン、
@@ -460,13 +468,13 @@ else:
 pages.append(f"""
 <div class="page">
   <div class="mission-head"><div class="mission-no">ミッション 0</div><h2>完成版で遊ぼう</h2></div>
-  <div class="goal"><b>ゴール：</b>完成版を開いて、3つのステージを進み、最後の魔王スライムを倒して全クリアすること。まず「どんなゲームになるのか」を体で覚えよう。</div>
+  <div class="goal"><b>ゴール：</b>完成版を開いて遊び、ステージ1のボス（王冠スライム）を倒すこと。まず「どんなゲームになるのか」を体で覚えよう。ステージ2・3や全クリアは、できたらでOKだよ。</div>
   <table>
     <tr><th>操作</th><th>キーボード</th><th>画面のボタン</th></tr>
     <tr><td>左右に歩く</td><td><span class="key">←</span><span class="key">→</span></td><td>◀ ▶ ボタン</td></tr>
     <tr><td>ジャンプ（空中でもう一度で二段ジャンプ）</td><td><span class="key">↑</span></td><td>ジャンプボタン</td></tr>
     <tr><td>{R('剣','けん')}で斬る（続けて押すと3回連続攻撃）</td><td><span class="key">スペース</span></td><td>⚔ こうげきボタン</td></tr>
-    <tr><td>{R('魔法','まほう')}（ゲージが満タンのとき）</td><td><span class="key">X</span></td><td>まほうボタン</td></tr>
+    <tr><td>{R('魔法','まほう')}（ゲージが40以上たまったとき。使う魔法で40〜100）</td><td><span class="key">X</span></td><td>まほうボタン</td></tr>
   </table>
   <ul>
     <li>スライムを斬ると、ダメージの数字が跳ねるよ。攻撃を続けて押すと、1回目→2回目の払い切り→3回目の跳んで斬る連続攻撃になる。3回目はダメージも吹き飛ばしも強いよ。たまに大きな数字が出るのは「クリティカル」！</li>
@@ -496,12 +504,12 @@ pages.append(f"""
   <img class="shot" src="shots/book-jump.png">
   <p class="caption">ジャンプでスライムを飛び越えることもできる</p>
   <img class="shot" src="shots/complete-clear.png">
-  <p class="caption">魔王スライムを倒すと全クリア画面！ ここまで遊べたらミッション0完了</p>
+  <p class="caption">魔王スライムを倒すと全クリア画面！ ここまで行けたらすごい（ミッション0はステージ1のボスまででOK）</p>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>作る前に、まず完成した姿で遊ぶのがコツ。
   「敵が次々出てくる」「ダメージの数字が跳ねる」「{R('魔法','まほう')}で敵全員に当たる」。
   この面白さが、ミッション1〜11で1つずつ自分の手で作れるようになるよ。</p></div>
-  <div class="check"><b>チェック：</b> □ ステージ2に進んだ　□ 魔王スライムを倒して全クリア画面を見た</div>
+  <div class="check"><b>チェック：</b> □ ステージ1のボスを倒した　□ （できたら）ステージ2に進んだ／全クリア画面を見た</div>
 </div>""")
 
 # 導入：プログラムって何？
@@ -564,6 +572,10 @@ pages.append(f"""
     <tr><td>' '（シングルクォート）</td><td>" " と同じく、囲んだ中身は文字のデータ</td><td>コードの中の文字</td></tr>
     <tr><td>` `（バッククォート）</td><td>文字の中に ${{ }} で値を埋め込める書き方</td><td>メッセージに数字を入れる</td></tr>
   </table>
+  <p class="small"><b>記号の打ち方：</b>= は「ほ」のキー、; は「れ」のキー、" は Shift を押しながら「ふ」のキー、{{ }} は Shift＋「へ」「む」のキーだよ（キーボードの種類で少し違うことがある）。
+  大文字は Shift を押しながら打つ。コードでは大文字と小文字は別物だから、名前はそのまま写そう。</p>
+  <p class="small"><b>コードの英語の読み方：</b>spawn（スポーン＝出す）、push（プッシュ＝追加する）、overlay（オーバーレイ＝上に重なる画面）、
+  HUD（ハッド＝体力などの表示）、vx・vy（ブイエックス・ブイワイ＝横・縦の速さ）、dt（ディーティー＝前の画面からの時間）。</p>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>この本では「これを書けば動くよ」だけじゃなく、
   「これはこういう意味だから、こう動く」まで説明するよ。
@@ -719,10 +731,15 @@ pages.append(f"""
   {code_pair(missions[2]['patches'][0], 'move のスイッチを入れる。これで左右の入力が、速さ（vx）の計算につながるようになる。')}
   {code_pair(missions[2]['patches'][1], 'USE_SPRITE を true にすると、コードで描いた丸い姿から、用意してある絵（sprites フォルダ）に差し替わるよ。')}
   <p>保存して再読み込みし、左右に動かしてみよう。</p>
+  <div class="advanced"><h3>★ 自分で1行書いてみよう</h3>
+  <p>スイッチを入れるだけじゃなく、数字も1つ自分で変えてみよう。game.js の上の方にある
+  <b>heroSpeed: 270,</b>（主人公のはやさ）を探して、<b>heroSpeed: 380,</b> に書きかえて保存し、再読み込みしてみよう。
+  主人公が速く走るようになったら成功だ。速すぎたら、好きな数字に直してOK。
+  これが「自分が書いた命令でゲームが変わる」体験だよ。数字の意味はミッション9でくわしくやるね。</p></div>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>左右の動きは「速さ×時間」で位置を変える計算だよ。Scratchの「x座標を○ずつ変える」と同じ考え方で、
   コードでは h.x += 速さ * dt と書かれている。dt は前の画面からの時間だ。</p></div>
-  <div class="check"><b>チェック：</b> □ 絵の見た目になった　□ 左右に動けた</div>
+  <div class="check"><b>チェック：</b> □ 絵の見た目になった　□ 左右に動けた　□ heroSpeed の数字を自分で変えた</div>
 </div>""")
 
 pages.append(f"""
@@ -1118,14 +1135,11 @@ pages.append(f"""
 # ミッション10
 pages.append(f"""
 <div class="page">
-  <div class="mission-head"><div class="mission-no">ミッション10</div><h2>自分のキャラクターにしよう</h2></div>
+  <div class="mission-head"><div class="mission-no">ミッション10</div><h2>自分のキャラクターの名前にしよう</h2></div>
   <p class="small"><b>開くファイル：</b>VS Codeでスターターフォルダを開き、左の一覧から <b>game.js</b> を選ぶ。探したい言葉は Ctrl＋F（MacはCommand＋F）で検索できるよ。</p>
-  <div class="goal"><b>ゴール：</b>用意してある絵（スプライト）に差し替えて、主人公と敵が画像のキャラクターになること。名前も自分の好きな名前にしよう。</div>
-  <p>スターターの主人公は、コードで描いた絵だよ（下の写真）。
-  でも <b>sprites</b> フォルダの中に、もう絵が用意してある。
-  設定を1つ書きかえるだけで、その絵が使えるようになるんだ。</p>
-  <img class="shot" src="shots/book-starter.png">
-  <p class="caption">差し替え前：コードで描いた主人公とスライム</p>
+  <div class="goal"><b>ゴール：</b>主人公の名前を、自分の好きな名前にすること。絵の差し替えはミッション2で終わっているよ。</div>
+  <p>ミッション2で、主人公は <b>sprites</b> フォルダの絵の見た目になったね。
+  ここでは名前を変えて、自分のキャラクターにしよう。</p>
   <div class="point"><div class="point-head">★ const って何？</div>
   <p><b>const USE_SPRITE = false;</b> は、4つの部品でできているよ。
   JavaScriptとしては、<b>const</b> は「後から入れ替えられない、名前のついた箱を用意する」という意味。
@@ -1135,12 +1149,12 @@ pages.append(f"""
   最後の <b>;</b>（セミコロン）は、文の終わりの句点（。）みたいなもの。</p>
   <p>このゲームでは、USE_SPRITE が true（本当）のときだけ画像で描く、という約束にしてある。
   だから false から true に書きかえると、絵が切り替わるんだ。オン・オフは、このゲームでの使い方だよ。</p></div>
-  <p>見た目の差し替えはミッション2でやったね。ここでは名前を変えよう。</p>
+  
   <p class="step">名前を変える</p>
   {code_pair(missions[10]['patches'][0], '「カイト」は例だよ。自分の名前や、考えたキャラクターの名前に変えてOK。" "（ダブルクォート）で囲むと、数字じゃなくて「文字」として扱われるよ。')}
-  <p>保存して再読み込みしてみよう。歩く・走る・ジャンプ・斬る・やられる、の動きで絵が切り替わるよ。</p>
+  <p>保存して再読み込みしてみよう。主人公の頭の上の名前が変わっているはずだよ。</p>
   <img class="shot" src="shots/stage4-hero.png">
-  <p class="caption">差し替え後：赤いはちまきの主人公。ダメージの数字も見えるね</p>
+  <p class="caption">赤いはちまきの主人公。頭の上の名前が変わるよ</p>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>JavaScriptとしては、<b>true</b> は「本当」、<b>false</b> は「うそ」という値の種類だよ。
   if文の条件が本当かうそか、という判定の答えにもなる。
@@ -1458,7 +1472,7 @@ pages.append(f"""
   きみのゲームは完成版と同じになったはず。ここからは自由研究だよ。
   ミッション9と13の数字をもっと変えて、自分だけのバランスを探したり、
   発展ミッションで自分の絵を描いたりしてみよう。
-  基礎の本を開けば、コードの意味もだんだん読めるようになるよ。</div>
+  基礎の本があれば開いてみよう。無くても、この本の巻末のルール一覧で調べられるよ。</div>
 </div>""")
 
 # 最後：次にやりたくなったら
@@ -1615,7 +1629,7 @@ pages.append(f"""
   コードを読んでいて分からない書き方が出たら、ここに戻ってこよう。
   Scratchで知っていることと結びつけると、意味がつかみやすくなるよ。
   ここに無い書き方（class、テンプレートリテラル（バッククォート）など）は、このゲームでは使っていない。
-  必要になったときに、基礎の本で調べれば大丈夫だよ。</div>
+  必要になったときに、巻末のルール一覧や、基礎の本があればそれで調べれば大丈夫だよ。</div>
 </div>""")
 
 
@@ -1673,6 +1687,16 @@ def add_ruby(page):
     return "".join(out)
 
 # B5バインダー用（全81ページ。表紙＋表紙裏の空白＋本文79ページ。両面で41枚、100枚収容に十分入る）
+def _find(marker):
+    for i, pg in enumerate(pages):
+        if marker in pg:
+            return i
+    raise SystemExit(f"page not found: {marker}")
+_order = [_find("もくじ"),
+          _find("ゲームのダウンロード") if not PRIVATE else _find("ゲームを受け取ろう"),
+          _find('ミッション 0</div><h2>完成版で遊ぼう')]
+_head = pages[:2] + [pages[i] for i in _order]
+pages = _head + [pg for i, pg in enumerate(pages) if i >= 2 and i not in _order]
 pages = [add_ruby(p) for p in pages]
 
 

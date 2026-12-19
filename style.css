@@ -253,6 +253,24 @@ canvas {
   font-family: inherit;
 }
 
+#downloadLinks {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#downloadLinks a {
+  color: #fff;
+  background: rgba(27,106,201,.75);
+  border: 2px solid rgba(255,255,255,.7);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
 #startBtn:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 #b3541e;

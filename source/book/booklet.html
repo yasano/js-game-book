@@ -152,14 +152,19 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
     <div class="sub">Knight and Slime</div>
     <small><ruby>剣<rt>けん</rt></ruby>士とスライムの大群　HTML / CSS / JavaScript</small>
   </div>
-</div><div class="page newpage" style="height:200mm"></div>
+</div><div class="page newpage" style="height:200mm; position:relative">
+  <div style="position:absolute; left:0; right:0; bottom:6mm; text-align:center">
+    <p style="font-size:11pt; color:#5a6b8a; margin:0 0 4px">ゲームはここから遊べる・ダウンロードできるよ</p>
+    <p style="font-family:'Noto Sans Mono CJK JP',monospace; font-size:17pt; font-weight:bold; color:#1b2a4a; margin:0">https://yasano.github.io/js-game-book/</p>
+  </div>
+</div>
 <div class="page">
   <div class="mission-head"><div class="mission-no">もくじ</div><h2>ミッションマップ</h2></div>
   <p>ミッションは13つ。1つ終わるごとに、きみのゲームが育っていくよ。
   全部終わると、完成版と同じゲームになって、二人<ruby>対戦<rt>たいせん</rt></ruby>や難しさの<ruby>調整<rt>ちょうせい</rt></ruby>までできる！</p>
   <div class="map-row"><img src="shots/complete-play.png"><div class="map-text">
     <div class="map-title">ミッション0　完成版で遊ぼう</div>
-    <p>まずは遊んで、どんなゲームになるのか覚えよう。3つのステージのボスを全部<ruby>倒<rt>たお</rt></ruby>すのが目標だよ。</p></div></div>
+    <p>まずは遊んで、どんなゲームになるのか覚えよう。まずはステージ1のボスを<ruby>倒<rt>たお</rt></ruby>すのが目標だよ。全クリアは、できたらでOK。</p></div></div>
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/book-title.png"><div class="map-text">
     <div class="map-title">ミッション1〜4　キャラクターを作ろう</div>
@@ -175,11 +180,11 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/stage4-hero.png"><div class="map-text">
     <div class="map-title">ミッション10　自分のキャラクターにしよう</div>
-    <p>用意してある絵に差し替えて、名前も自分の好きな名前にできる。</p></div></div>
+    <p><ruby>主人公<rt>しゅじんこう</rt></ruby>の名前を、自分の好きな名前にできる。（絵の差し替えはミッション2でやるよ）</p></div></div>
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/book-magic.png"><div class="map-text">
-    <div class="map-title">ミッション11　はやいスライムと、<ruby>雷<rt>かみなり</rt></ruby>の<ruby>魔法<rt>まほう</rt></ruby>と、ボス</div>
-    <p>新しい敵と<ruby>魔法<rt>まほう</rt></ruby>とボスを足して、完成版と同じゲームになる。</p></div></div>
+    <div class="map-title">ミッション11　はやいスライムと、<ruby>魔法<rt>まほう</rt></ruby>4<ruby>種類<rt>しゅるい</rt></ruby>と、ボス</div>
+    <p>新しい敵と<ruby>魔法<rt>まほう</rt></ruby>（<ruby>雷<rt>かみなり</rt></ruby>・火・氷・回復）とボスを足して、完成版と同じゲームになる。</p></div></div>
   <div class="map-arrow">⬇</div>
   <div class="map-row"><img src="shots/book-versus.png"><div class="map-text">
     <div class="map-title">ミッション12　二人<ruby>対戦<rt>たいせん</rt></ruby>モードにしよう</div>
@@ -192,9 +197,84 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
   <p>あせらなくて大丈夫。1つのミッションが終わったら、必ずゲームを開いて遊んでみよう。
   「自分が変えたところが動いた！」という瞬間が、一番楽しいところだよ。</p></div>
 </div>
+    <div class="page">
+      <div class="mission-head"><div class="mission-no">じゅんび</div><h2>ゲームのダウンロード</h2></div>
+      <p>ゲームはインターネットの置き場所（GitHub Pages＝ページを置いておける場所）からダウンロード（自分のコンピューターへ持ってくること）できるよ。
+      大人の人と一緒にやってみよう。</p>
+      <div class="qrbox">
+        <p class="small">ブラウザの上の欄に、このURL（インターネットの住所）を打とう</p>
+        <div class="url" style="font-size:16pt; font-weight:bold; margin:14px 0;">https://yasano.github.io/js-game-book/</div>
+        <p class="small">開いたゲームのタイトル<ruby>画面<rt>がめん</rt></ruby>の下に「⬇ スターターをダウンロード」と「📖 本のPDF」のリンクがあるよ。押すだけでダウンロードできる。</p>
+        <p class="small" style="margin-top:16px;">打ち間違えやすいところ：<b>yasano</b> のあとの点、<b>js-game-book</b> の間のハイフン（-）だよ。<br>
+        <ruby>最後<rt>さいご</rt></ruby>の <b>/</b>（スラッシュ）まで打とう。</p>
+        <p class="small" style="margin-top:12px;">開けたら、まずそのまま遊んでみよう。<br>
+        <ruby>改造<rt>かいぞう</rt></ruby>を始めるときは、スターター.zip をダウンロードして解<ruby>凍<rt>こお</rt></ruby>しよう。</p>
+      </div>
+      <p class="step">ダウンロードの<ruby>手順<rt>てじゅん</rt></ruby></p>
+      <ul>
+        <li>上のURLを開くと、ゲームのページが出るよ。そのままブラウザでも遊べる。</li>
+        <li>改造用に、タイトル画面の下の「⬇ スターターをダウンロード」を押して <b>スターター.zip</b> をダウンロードしよう。</li>
+        <li>ダウンロードしたzip（フォルダを1つにまとめたファイル）をダブルクリックすると、<b>スターター</b>フォルダが出てくる（解凍＝元に戻すこと）。</li>
+        <li>フォルダの中の <b>index.html</b> をダブルクリックすればゲームが開くよ。</li>
+        <li>iPhoneで遊びたいときは、URLをSafari（iPhoneのブラウザ）で開いて、共有ボタンから「ホーム画面に追加」を選ぼう。アプリ（<ruby>道具<rt>どうぐ</rt></ruby>のプログラム）みたいに全画面（画面いっぱい）で遊べるよ。</li>
+      </ul>
+      <div class="goal"><b>フォルダの中身（地図はあとのページ）</b><br>
+      大事な3ファイルは <b>index.html</b>（置く）・<b>style.css</b>（見た目）・<b>game.js</b>（動き）。
+      ミッションで書きかえるのは、ほとんど game.js だよ。<b>sprites</b> フォルダはキャラクターの絵で、自分の絵にするときだけ触るよ。
+      <b>はじめて.html</b> は最小サンプル、<b>icon-192.png／icon-512.png</b> はホーム画面のアイコン、
+      <b>manifest.webmanifest</b> は表示の<ruby>設定<rt>せってい</rt></ruby>メモ、<b>sw.js</b> はインターネットが無いとき用の係。どれも触らなくてOK。<br>
+      この形のまま置いておけば、ラズパイでもiPhoneでも同じように動くよ。</div>
+      <img class="shot" src="shots/book-iphone.png">
+      <p class="caption">iPhoneのホーム画面に追加すれば、アプリみたいに遊べる</p>
+    </div>
+<div class="page">
+  <div class="mission-head"><div class="mission-no">ミッション 0</div><h2>完成版で遊ぼう</h2></div>
+  <div class="goal"><b>ゴール：</b>完成版を開いて遊び、ステージ1のボス（王冠スライム）を<ruby>倒<rt>たお</rt></ruby>すこと。まず「どんなゲームになるのか」を体で覚えよう。ステージ2・3や全クリアは、できたらでOKだよ。</div>
+  <table>
+    <tr><th>操作</th><th>キーボード</th><th><ruby>画面<rt>がめん</rt></ruby>のボタン</th></tr>
+    <tr><td>左右に歩く</td><td><span class="key">←</span><span class="key">→</span></td><td>◀ ▶ ボタン</td></tr>
+    <tr><td>ジャンプ（空中でもう一度で二段ジャンプ）</td><td><span class="key">↑</span></td><td>ジャンプボタン</td></tr>
+    <tr><td><ruby>剣<rt>けん</rt></ruby>で<ruby>斬<rt>き</rt></ruby>る（続けて押すと3回連続<ruby>攻撃<rt>こうげき</rt></ruby>）</td><td><span class="key">スペース</span></td><td>⚔ こうげきボタン</td></tr>
+    <tr><td><ruby>魔法<rt>まほう</rt></ruby>（ゲージが40以上たまったとき。使う<ruby>魔法<rt>まほう</rt></ruby>で40〜100）</td><td><span class="key">X</span></td><td>まほうボタン</td></tr>
+  </table>
+  <ul>
+    <li>スライムを斬ると、ダメージの数字が<ruby>跳<rt>と</rt></ruby>ねるよ。攻撃を続けて押すと、1回目→2回目の払い切り→3回目の跳んで斬る連続攻撃になる。3回目はダメージも吹き飛ばしも強いよ。たまに大きな数字が出るのは「クリティカル」！</li>
+    <li>倒すと<ruby>魔法<rt>まほう</rt></ruby>ゲージ（たまった量を見せるメーター）が大きくたまり、<ruby>剣<rt>けん</rt></ruby>を当てるだけでも少しずつたまるよ。ボス戦でも攻撃を当て続ければ魔法が使える。ゲージがたまったら、魔法の絵をタップして使おう。</li>
+    <li>ステージ1は30匹、2は40匹、3は50匹倒すと、ボスが出てくる。ボスを倒すとクリア画面が出て、「つぎのステージへ」ボタンを押すと次のステージへ進むよ。音は画面の上の小さな「♪ おと」ボタンで消せるよ。</li>
+    <li><ruby>魔法<rt>まほう</rt></ruby>は4<ruby>種類<rt>しゅるい</rt></ruby>。画面右側の ⚡🔥❄💚 の絵をタップ（キーボードは1・2・3・4キー）すると、その魔法がそのまま出るよ。Cキーで選んで、まほうボタン（Xキー）で使う方法もあるよ。</li>
+    <li>剣が当たると、ボスじゃない<ruby>敵<rt>てき</rt></ruby>は吹き飛ぶよ（ノックバック）。攻撃を受けたら少しの間点滅して無敵になる。その間は敵をすり抜けられるから、重なってしまったら逃げよう。危ないときは二段ジャンプで逃げて、<ruby>体力<rt>たいりょく</rt></ruby>が減ったら💚回復の魔法を使おう。</li>
+    <li>やられてしまっても、そのステージから再挑戦できるよ。</li>
+  </ul>
+  <table>
+    <tr><th>ステージ</th><th>場所</th><th>ボス</th><th>ボスの動き</th></tr>
+    <tr><td><b>1</b></td><td>草原</td><td>👑 王冠スライム（体力550）</td><td>右側から現れて、突進・飛び<ruby>道具<rt>どうぐ</rt></ruby>・大ジャンプをランダムに出す</td></tr>
+    <tr><td><b>2</b></td><td>夕焼けの丘</td><td>🔥 <ruby>炎<rt>ほのお</rt></ruby>の角スライム（体力800）</td><td>右側から現れて、突進・飛び道具・大ジャンプをランダムに出す</td></tr>
+    <tr><td><b>3</b></td><td>夜の<ruby>魔王<rt>まおう</rt></ruby>城</td><td>😈 魔王スライム（体力5000）</td><td>右側から現れて、突進・飛び道具・大ジャンプをランダムに出す</td></tr>
+  </table>
+  <table>
+    <tr><th><ruby>魔法<rt>まほう</rt></ruby></th><th>ゲージ</th><th>効果</th></tr>
+    <tr><td>⚡ かみなり</td><td>100</td><td>画面の敵全員に80ダメージ（大技）</td></tr>
+    <tr><td>🔥 ほのお</td><td>50</td><td>目の前の敵に150ダメージ</td></tr>
+    <tr><td>❄ こおり</td><td>40</td><td>敵全員を<ruby>凍<rt>こお</rt></ruby>らせて3秒止める（20ダメージ）</td></tr>
+    <tr><td>💚 かいふく</td><td>40</td><td>自分の体力を40回復する</td></tr>
+  </table>
+  <img class="shot" src="shots/book-stage2.png">
+  <p class="caption">ステージ2「夕焼けの丘」。空も敵も変わるよ</p>
+  <img class="shot" src="shots/book-stage3.png">
+  <p class="caption">ステージ3「夜の魔王城」。星空とお城が見える</p>
+  <img class="shot" src="shots/book-jump.png">
+  <p class="caption">ジャンプでスライムを飛び越えることもできる</p>
+  <img class="shot" src="shots/complete-clear.png">
+  <p class="caption">魔王スライムを倒すと全クリア画面！ ここまで行けたらすごい（ミッション0はステージ1のボスまででOK）</p>
+  <div class="point"><div class="point-head">★ ポイント</div>
+  <p>作る前に、まず完成した姿で遊ぶのがコツ。
+  「敵が次々出てくる」「ダメージの数字が跳ねる」「<ruby>魔法<rt>まほう</rt></ruby>で敵全員に当たる」。
+  この面白さが、ミッション1〜11で1つずつ自分の手で作れるようになるよ。</p></div>
+  <div class="check"><b>チェック：</b> □ ステージ1のボスを倒した　□ （できたら）ステージ2に進んだ／全クリア画面を見た</div>
+</div>
 <div class="page">
   <div class="mission-head"><div class="mission-no">はじめに</div><h2><ruby>道具<rt>どうぐ</rt></ruby>と言葉、そしてフォルダの地図</h2></div>
-  <p>ミッションで使う道具と言葉を、先にそろえておこう。分からなくなったら、このページに戻ってきてね。</p>
+  <p>ここは参照用のページだよ。先に全部覚えなくて大丈夫。ミッションで分からない言葉が出てきたら、このページに戻ってきてね。</p>
   <table>
     <tr><th>言葉</th><th><ruby>意味<rt>いみ</rt></ruby></th></tr>
     <tr><td><b>ファイル</b></td><td>コンピューターの中の1つのまとまり。ゲーム本体も絵も、1つ1つがファイルだよ。</td></tr>
@@ -292,12 +372,12 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
 </div>
 <div class="page">
   <div class="mission-head"><div class="mission-no">はじめに</div><h2>この本の使い方</h2></div>
-  <p>きみが受け取ったセットは3つあります。</p>
+  <p>きみが使うものは、主にこの2つだよ。</p>
   <table>
     <tr><th>もの</th><th>中身</th></tr>
     <tr><td><b>完成版フォルダ</b></td><td><ruby>最後<rt>さいご</rt></ruby>まで遊べる見本のゲーム。ボスも<ruby>魔法<rt>まほう</rt></ruby>も入っている</td></tr>
     <tr><td><b>スターターフォルダ</b></td><td>きみが<ruby>改造<rt>かいぞう</rt></ruby>していくゲーム。ミッションは全部ここでやる</td></tr>
-    <tr><td><b>基礎の本</b></td><td>JavaScriptの基本が書いてある本。分からない言葉が出たら開いてみよう</td></tr>
+    <tr><td><b>基礎の本</b>（ある場合）</td><td>JavaScriptの基本が書いてある本。もらっていたら、分からない言葉が出たときに開いてみよう。無くてもこの本だけで進められるよ</td></tr>
   </table>
   <div class="goal"><b>進め方の約束</b><br>
   ミッションは0→1→2→…→13の順にやろう。1つ終わるごとにゲームを開く。動くことを確かめてから、次へ進もう。
@@ -313,81 +393,6 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
   書きかえを間違えても大丈夫。予備からやり直せるよ。</div>
   <img class="shot" src="shots/book-title.png">
   <p class="caption">ゲームのタイトル<ruby>画面<rt>がめん</rt></ruby>。「スタート」ボタンで始まるよ</p>
-</div>
-    <div class="page">
-      <div class="mission-head"><div class="mission-no">じゅんび</div><h2>ゲームのダウンロード</h2></div>
-      <p>ゲームはインターネットの置き場所（GitHub Pages＝ページを置いておける場所）からダウンロード（自分のコンピューターへ持ってくること）できるよ。
-      大人の人と一緒にやってみよう。</p>
-      <div class="qrbox">
-        <p class="small">ブラウザの上の欄に、このURL（インターネットの住所）を打とう</p>
-        <div class="url" style="font-size:16pt; font-weight:bold; margin:14px 0;">https://yasano.github.io/js-game-book/</div>
-        <p class="small">スターター.zip も同じページからダウンロードできるよ</p>
-        <p class="small" style="margin-top:16px;">打ち間違えやすいところ：<b>yasano</b> のあとの点、<b>js-game-book</b> の間のハイフン（-）だよ。<br>
-        <ruby>最後<rt>さいご</rt></ruby>の <b>/</b>（スラッシュ）まで打とう。</p>
-        <p class="small" style="margin-top:12px;">開けたら、まずそのまま遊んでみよう。<br>
-        <ruby>改造<rt>かいぞう</rt></ruby>を始めるときは、スターター.zip をダウンロードして解<ruby>凍<rt>こお</rt></ruby>しよう。</p>
-      </div>
-      <p class="step">ダウンロードの<ruby>手順<rt>てじゅん</rt></ruby></p>
-      <ul>
-        <li>上のURLを開くと、ゲームのページが出るよ。そのままブラウザでも遊べる。</li>
-        <li>改造用に、<b>スターター.zip</b> をダウンロードしよう。</li>
-        <li>ダウンロードしたzip（フォルダを1つにまとめたファイル）をダブルクリックすると、<b>スターター</b>フォルダが出てくる（解凍＝元に戻すこと）。</li>
-        <li>フォルダの中の <b>index.html</b> をダブルクリックすればゲームが開くよ。</li>
-        <li>iPhoneで遊びたいときは、URLをSafari（iPhoneのブラウザ）で開いて、共有ボタンから「ホーム<ruby>画面<rt>がめん</rt></ruby>に追加」を選ぼう。アプリ（<ruby>道具<rt>どうぐ</rt></ruby>のプログラム）みたいに全画面（画面いっぱい）で遊べるよ。</li>
-      </ul>
-      <div class="goal"><b>フォルダの中身（地図は前のページ）</b><br>
-      大事な3ファイルは <b>index.html</b>（置く）・<b>style.css</b>（見た目）・<b>game.js</b>（動き）。
-      ミッションで書きかえるのは、ほとんど game.js だよ。<b>sprites</b> フォルダはキャラクターの絵で、自分の絵にするときだけ触るよ。
-      <b>はじめて.html</b> は最小サンプル、<b>icon-192.png／icon-512.png</b> はホーム画面のアイコン、
-      <b>manifest.webmanifest</b> は表示の<ruby>設定<rt>せってい</rt></ruby>メモ、<b>sw.js</b> はインターネットが無いとき用の係。どれも触らなくてOK。<br>
-      この形のまま置いておけば、ラズパイでもiPhoneでも同じように動くよ。</div>
-      <img class="shot" src="shots/book-iphone.png">
-      <p class="caption">iPhoneのホーム画面に追加すれば、アプリみたいに遊べる</p>
-    </div>
-<div class="page">
-  <div class="mission-head"><div class="mission-no">ミッション 0</div><h2>完成版で遊ぼう</h2></div>
-  <div class="goal"><b>ゴール：</b>完成版を開いて、3つのステージを進み、<ruby>最後<rt>さいご</rt></ruby>の<ruby>魔王<rt>まおう</rt></ruby>スライムを<ruby>倒<rt>たお</rt></ruby>して全クリアすること。まず「どんなゲームになるのか」を体で覚えよう。</div>
-  <table>
-    <tr><th>操作</th><th>キーボード</th><th><ruby>画面<rt>がめん</rt></ruby>のボタン</th></tr>
-    <tr><td>左右に歩く</td><td><span class="key">←</span><span class="key">→</span></td><td>◀ ▶ ボタン</td></tr>
-    <tr><td>ジャンプ（空中でもう一度で二段ジャンプ）</td><td><span class="key">↑</span></td><td>ジャンプボタン</td></tr>
-    <tr><td><ruby>剣<rt>けん</rt></ruby>で<ruby>斬<rt>き</rt></ruby>る（続けて押すと3回連続<ruby>攻撃<rt>こうげき</rt></ruby>）</td><td><span class="key">スペース</span></td><td>⚔ こうげきボタン</td></tr>
-    <tr><td><ruby>魔法<rt>まほう</rt></ruby>（ゲージが満タンのとき）</td><td><span class="key">X</span></td><td>まほうボタン</td></tr>
-  </table>
-  <ul>
-    <li>スライムを斬ると、ダメージの数字が<ruby>跳<rt>と</rt></ruby>ねるよ。攻撃を続けて押すと、1回目→2回目の払い切り→3回目の跳んで斬る連続攻撃になる。3回目はダメージも吹き飛ばしも強いよ。たまに大きな数字が出るのは「クリティカル」！</li>
-    <li>倒すと<ruby>魔法<rt>まほう</rt></ruby>ゲージ（たまった量を見せるメーター）が大きくたまり、<ruby>剣<rt>けん</rt></ruby>を当てるだけでも少しずつたまるよ。ボス戦でも攻撃を当て続ければ<ruby>魔法<rt>まほう</rt></ruby>が使える。ゲージがたまったら、魔法の絵をタップして使おう。</li>
-    <li>ステージ1は30匹、2は40匹、3は50匹倒すと、ボスが出てくる。ボスを倒すとクリア画面が出て、「つぎのステージへ」ボタンを押すと次のステージへ進むよ。音は画面の上の小さな「♪ おと」ボタンで消せるよ。</li>
-    <li><ruby>魔法<rt>まほう</rt></ruby>は4<ruby>種類<rt>しゅるい</rt></ruby>。画面右側の ⚡🔥❄💚 の絵をタップ（キーボードは1・2・3・4キー）すると、その魔法がそのまま出るよ。Cキーで選んで、まほうボタン（Xキー）で使う方法もあるよ。</li>
-    <li>剣が当たると、ボスじゃない<ruby>敵<rt>てき</rt></ruby>は吹き飛ぶよ（ノックバック）。攻撃を受けたら少しの間点滅して無敵になる。その間は敵をすり抜けられるから、重なってしまったら逃げよう。危ないときは二段ジャンプで逃げて、<ruby>体力<rt>たいりょく</rt></ruby>が減ったら💚回復の魔法を使おう。</li>
-    <li>やられてしまっても、そのステージから再挑戦できるよ。</li>
-  </ul>
-  <table>
-    <tr><th>ステージ</th><th>場所</th><th>ボス</th><th>ボスの動き</th></tr>
-    <tr><td><b>1</b></td><td>草原</td><td>👑 王冠スライム（体力550）</td><td>右側から現れて、突進・飛び<ruby>道具<rt>どうぐ</rt></ruby>・大ジャンプをランダムに出す</td></tr>
-    <tr><td><b>2</b></td><td>夕焼けの丘</td><td>🔥 <ruby>炎<rt>ほのお</rt></ruby>の角スライム（体力800）</td><td>右側から現れて、突進・飛び道具・大ジャンプをランダムに出す</td></tr>
-    <tr><td><b>3</b></td><td>夜の魔王城</td><td>😈 魔王スライム（体力5000）</td><td>右側から現れて、突進・飛び道具・大ジャンプをランダムに出す</td></tr>
-  </table>
-  <table>
-    <tr><th><ruby>魔法<rt>まほう</rt></ruby></th><th>ゲージ</th><th>効果</th></tr>
-    <tr><td>⚡ かみなり</td><td>100</td><td>画面の敵全員に80ダメージ（大技）</td></tr>
-    <tr><td>🔥 ほのお</td><td>50</td><td>目の前の敵に150ダメージ</td></tr>
-    <tr><td>❄ こおり</td><td>40</td><td>敵全員を<ruby>凍<rt>こお</rt></ruby>らせて3秒止める（20ダメージ）</td></tr>
-    <tr><td>💚 かいふく</td><td>40</td><td>自分の体力を40回復する</td></tr>
-  </table>
-  <img class="shot" src="shots/book-stage2.png">
-  <p class="caption">ステージ2「夕焼けの丘」。空も敵も変わるよ</p>
-  <img class="shot" src="shots/book-stage3.png">
-  <p class="caption">ステージ3「夜の魔王城」。星空とお城が見える</p>
-  <img class="shot" src="shots/book-jump.png">
-  <p class="caption">ジャンプでスライムを飛び越えることもできる</p>
-  <img class="shot" src="shots/complete-clear.png">
-  <p class="caption">魔王スライムを倒すと全クリア画面！ ここまで遊べたらミッション0完了</p>
-  <div class="point"><div class="point-head">★ ポイント</div>
-  <p>作る前に、まず完成した姿で遊ぶのがコツ。
-  「敵が次々出てくる」「ダメージの数字が跳ねる」「<ruby>魔法<rt>まほう</rt></ruby>で敵全員に当たる」。
-  この面白さが、ミッション1〜11で1つずつ自分の手で作れるようになるよ。</p></div>
-  <div class="check"><b>チェック：</b> □ ステージ2に進んだ　□ 魔王スライムを倒して全クリア画面を見た</div>
 </div>
 <div class="page">
   <div class="mission-head"><div class="mission-no">はじめに</div><h2>プログラムって何？</h2></div>
@@ -447,6 +452,10 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
     <tr><td>' '（シングルクォート）</td><td>" " と同じく、囲んだ中身は文字のデータ</td><td>コードの中の文字</td></tr>
     <tr><td>` `（バッククォート）</td><td>文字の中に ${ } で値を埋め込める書き方</td><td>メッセージに数字を入れる</td></tr>
   </table>
+  <p class="small"><b>記号の打ち方：</b>= は「ほ」のキー、; は「れ」のキー、" は Shift を押しながら「ふ」のキー、{ } は Shift＋「へ」「む」のキーだよ（キーボードの種類で少し違うことがある）。
+  大文字は Shift を押しながら打つ。コードでは大文字と小文字は別物だから、名前はそのまま写そう。</p>
+  <p class="small"><b>コードの英語の読み方：</b>spawn（スポーン＝出す）、push（プッシュ＝追加する）、overlay（オーバーレイ＝上に重なる画面）、
+  HUD（ハッド＝体力などの表示）、vx・vy（ブイエックス・ブイワイ＝横・縦の速さ）、dt（ディーティー＝前の画面からの時間）。</p>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>この本では「これを書けば動くよ」だけじゃなく、
   「これはこういう意味だから、こう動く」まで説明するよ。
@@ -606,10 +615,15 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
   <p class="codenote">USE_SPRITE を true にすると、コードで描いた丸い姿から、用意してある絵（sprites フォルダ）に差し替わるよ。</p>
 </div>
   <p><ruby>保存<rt>ほぞん</rt></ruby>して再読み込みし、左右に動かしてみよう。</p>
+  <div class="advanced"><h3>★ 自分で1行書いてみよう</h3>
+  <p>スイッチを入れるだけじゃなく、数字も1つ自分で変えてみよう。game.js の上の方にある
+  <b>heroSpeed: 270,</b>（<ruby>主人公<rt>しゅじんこう</rt></ruby>のはやさ）を探して、<b>heroSpeed: 380,</b> に書きかえて保存し、再読み込みしてみよう。
+  主人公が速く走るようになったら成功だ。速すぎたら、好きな数字に直してOK。
+  これが「自分が書いた<ruby>命令<rt>めいれい</rt></ruby>でゲームが変わる」体験だよ。数字の<ruby>意味<rt>いみ</rt></ruby>はミッション9でくわしくやるね。</p></div>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>左右の動きは「速さ×時間」で位置を変える計算だよ。Scratchの「x<ruby>座標<rt>ざひょう</rt></ruby>を○ずつ変える」と同じ考え方で、
   コードでは h.x += 速さ * dt と書かれている。dt は前の<ruby>画面<rt>がめん</rt></ruby>からの時間だ。</p></div>
-  <div class="check"><b>チェック：</b> □ 絵の見た目になった　□ 左右に動けた</div>
+  <div class="check"><b>チェック：</b> □ 絵の見た目になった　□ 左右に動けた　□ heroSpeed の数字を自分で変えた</div>
 </div>
 <div class="page">
   <div class="mission-head"><div class="mission-no">ミッション 3</div><h2>ジャンプできるようにしよう</h2></div>
@@ -983,9 +997,9 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   <p class="step">ステップ2：敵を速くする</p>
   
 <div class="codepair">
-  <div class="code before"><div class="codelabel">まえ</div><pre>  enemySpeed: 55,   // てきの はやさ</pre></div>
+  <div class="code before"><div class="codelabel">まえ</div><pre>  enemySpeed: 40,   // てきの はやさ。大きくすると敵が速く迫ってくる</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
-  <div class="code after"><div class="codelabel">あと</div><pre>  enemySpeed: 65,   // てきの はやさ</pre></div>
+  <div class="code after"><div class="codelabel">あと</div><pre>  enemySpeed: 50,   // てきの はやさ。大きくすると敵が速く迫ってくる</pre></div>
   <p class="codenote">スライムの近づく速さが上がる。ドキドキ感アップ！</p>
 </div>
   <p class="step">ステップ3：<ruby>剣<rt>けん</rt></ruby>を強くする</p>
@@ -1016,14 +1030,11 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   これがプログラミングの一番大事な<ruby>仕組み<rt>しくみ</rt></ruby>だよ。</p></div>
 </div>
 <div class="page">
-  <div class="mission-head"><div class="mission-no">ミッション10</div><h2>自分のキャラクターにしよう</h2></div>
+  <div class="mission-head"><div class="mission-no">ミッション10</div><h2>自分のキャラクターの名前にしよう</h2></div>
   <p class="small"><b>開くファイル：</b>VS Codeでスターターフォルダを開き、左の一覧から <b>game.js</b> を選ぶ。探したい言葉は Ctrl＋F（MacはCommand＋F）で<ruby>検索<rt>けんさく</rt></ruby>できるよ。</p>
-  <div class="goal"><b>ゴール：</b>用意してある絵（スプライト）に差し替えて、<ruby>主人公<rt>しゅじんこう</rt></ruby>と<ruby>敵<rt>てき</rt></ruby>が画像のキャラクターになること。名前も自分の好きな名前にしよう。</div>
-  <p>スターターの主人公は、コードで描いた絵だよ（下の写真）。
-  でも <b>sprites</b> フォルダの中に、もう絵が用意してある。
-  <ruby>設定<rt>せってい</rt></ruby>を1つ書きかえるだけで、その絵が使えるようになるんだ。</p>
-  <img class="shot" src="shots/book-starter.png">
-  <p class="caption">差し替え前：コードで描いた主人公とスライム</p>
+  <div class="goal"><b>ゴール：</b><ruby>主人公<rt>しゅじんこう</rt></ruby>の名前を、自分の好きな名前にすること。絵の差し替えはミッション2で終わっているよ。</div>
+  <p>ミッション2で、主人公は <b>sprites</b> フォルダの絵の見た目になったね。
+  ここでは名前を変えて、自分のキャラクターにしよう。</p>
   <div class="point"><div class="point-head">★ const って何？</div>
   <p><b>const USE_SPRITE = false;</b> は、4つの<ruby>部品<rt>ぶひん</rt></ruby>でできているよ。
   JavaScriptとしては、<b>const</b> は「後から入れ替えられない、名前のついた箱を用意する」という<ruby>意味<rt>いみ</rt></ruby>。
@@ -1033,7 +1044,7 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   <ruby>最後<rt>さいご</rt></ruby>の <b>;</b>（セミコロン）は、文の終わりの句点（。）みたいなもの。</p>
   <p>このゲームでは、USE_SPRITE が true（本当）のときだけ画像で描く、という約束にしてある。
   だから false から true に書きかえると、絵が切り替わるんだ。オン・オフは、このゲームでの使い方だよ。</p></div>
-  <p>見た目の差し替えはミッション2でやったね。ここでは名前を変えよう。</p>
+  
   <p class="step">名前を変える</p>
   
 <div class="codepair">
@@ -1042,9 +1053,9 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   <div class="code after"><div class="codelabel">あと</div><pre>  name: &quot;カイト&quot;,        // 主人公の 名前</pre></div>
   <p class="codenote">「カイト」は例だよ。自分の名前や、考えたキャラクターの名前に変えてOK。" "（ダブルクォート）で囲むと、数字じゃなくて「文字」として扱われるよ。</p>
 </div>
-  <p><ruby>保存<rt>ほぞん</rt></ruby>して再読み込みしてみよう。歩く・走る・ジャンプ・<ruby>斬<rt>き</rt></ruby>る・やられる、の動きで絵が切り替わるよ。</p>
+  <p><ruby>保存<rt>ほぞん</rt></ruby>して再読み込みしてみよう。主人公の頭の上の名前が変わっているはずだよ。</p>
   <img class="shot" src="shots/stage4-hero.png">
-  <p class="caption">差し替え後：赤いはちまきの主人公。ダメージの数字も見えるね</p>
+  <p class="caption">赤いはちまきの主人公。頭の上の名前が変わるよ</p>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>JavaScriptとしては、<b>true</b> は「本当」、<b>false</b> は「うそ」という値の<ruby>種類<rt>しゅるい</rt></ruby>だよ。
   if文の<ruby>条件<rt>じょうけん</rt></ruby>が本当かうそか、という<ruby>判定<rt>はんてい</rt></ruby>の答えにもなる。
@@ -1110,7 +1121,7 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
 <div class="codepair">
   <div class="code before"><div class="codelabel">まえ</div><pre>  showMessage(&quot;まだ まほうを おぼえていない！&quot;, 1.4);</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
-  <div class="code after"><div class="codelabel">あと</div><pre>  castSelectedMagic();  // 選んだ魔法（雷・火・氷）を使う</pre></div>
+  <div class="code after"><div class="codelabel">あと</div><pre>  castSelectedMagic();</pre></div>
   
 </div>
   <ul>
@@ -1124,9 +1135,9 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   <p class="step">ステップ3：ボスを出す</p>
   
 <div class="codepair">
-  <div class="code before"><div class="codelabel">まえ</div><pre>const BOSS_ON = false;   // trueにするとボスが出る（ミッション11で変える）</pre></div>
+  <div class="code before"><div class="codelabel">まえ</div><pre>const BOSS_ON = false;</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
-  <div class="code after"><div class="codelabel">あと</div><pre>const BOSS_ON = true;   // trueにするとボスが出る（ミッション11で変える）</pre></div>
+  <div class="code after"><div class="codelabel">あと</div><pre>const BOSS_ON = true;</pre></div>
   <p class="codenote">決まった数を倒すと、そのステージのボスが画面の右側から現れるようになるよ。ボスは突進・飛び道具・大ジャンプの3つの技をランダムに出すよ。ステージ1は王冠スライム、2は<ruby>炎<rt>ほのお</rt></ruby>の角スライム、3は<ruby>魔王<rt>まおう</rt></ruby>スライムだ。</p>
 </div>
   <img class="shot" src="shots/book-enemies.png">
@@ -1151,9 +1162,9 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   <p class="step">ステップ1：モードを切り替える</p>
   
 <div class="codepair">
-  <div class="code before"><div class="codelabel">まえ</div><pre>const MODE = &quot;solo&quot;;     // &quot;solo&quot;＝一人用、&quot;versus&quot;＝二人対戦（ミッション12で変える）</pre></div>
+  <div class="code before"><div class="codelabel">まえ</div><pre>const MODE = &quot;solo&quot;;</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
-  <div class="code after"><div class="codelabel">あと</div><pre>const MODE = &quot;versus&quot;;     // &quot;solo&quot;＝一人用、&quot;versus&quot;＝二人対戦（ミッション12で変える）</pre></div>
+  <div class="code after"><div class="codelabel">あと</div><pre>const MODE = &quot;versus&quot;;</pre></div>
   <p class="codenote">"solo"（一人用）を "versus"（<ruby>対戦<rt>たいせん</rt></ruby>）に変えるだけ。" " で囲まれた中身は「文字」で、ゲームはこの文字を見てモードを決めているよ。</p>
 </div>
   <p class="step">ステップ2：2Pの名前と色を変える</p>
@@ -1246,13 +1257,13 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
 <div class="codepair">
   <div class="code before"><div class="codelabel">まえ</div><pre>    hpMul: 1.15,      // 敵の体力の倍率</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
-  <div class="code after"><div class="codelabel">あと</div><pre>    hpMul: 1.6,       // 敵の体力の倍率</pre></div>
+  <div class="code after"><div class="codelabel">あと</div><pre>    hpMul: 1.6,      // 敵の体力の倍率</pre></div>
   <p class="codenote">ステージ2の hpMul を大きくすると、スライムを倒すのに斬る回数が増えるよ。</p>
 </div>
   <p class="step">例2：ステージ3はボスまでを短くする</p>
   
 <div class="codepair">
-  <div class="code before"><div class="codelabel">まえ</div><pre>    need: 25,         // ボスが出るまでに倒す数</pre></div>
+  <div class="code before"><div class="codelabel">まえ</div><pre>    need: 50,         // ボスが出るまでに倒す数</pre></div>
   <div class="arrow">⬇ こう書きかえる</div>
   <div class="code after"><div class="codelabel">あと</div><pre>    need: 15,         // ボスが出るまでに倒す数</pre></div>
   <p class="codenote">ステージ3の need を小さくすると、<ruby>魔王<rt>まおう</rt></ruby>スライムに早く会えるよ。</p>
@@ -1406,7 +1417,7 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   きみのゲームは完成版と同じになったはず。ここからは自由研究だよ。
   ミッション9と13の数字をもっと変えて、自分だけのバランスを探したり、
   発展ミッションで自分の絵を描いたりしてみよう。
-  基礎の本を開けば、コードの<ruby>意味<rt>いみ</rt></ruby>もだんだん読めるようになるよ。</div>
+  基礎の本があれば開いてみよう。無くても、この本の巻末のルール一覧で調べられるよ。</div>
 </div>
 <div class="page">
   <div class="mission-head"><div class="mission-no">さいごに</div><h2>次にやりたくなったら</h2></div>
@@ -1701,6 +1712,6 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
   コードを読んでいて分からない書き方が出たら、ここに戻ってこよう。
   Scratchで知っていることと結びつけると、<ruby>意味<rt>いみ</rt></ruby>がつかみやすくなるよ。
   ここに無い書き方（class、テンプレートリテラル（バッククォート）など）は、このゲームでは使っていない。
-  <ruby>必要<rt>ひつよう</rt></ruby>になったときに、基礎の本で調べれば大丈夫だよ。</div>
+  <ruby>必要<rt>ひつよう</rt></ruby>になったときに、巻末のルール一覧や、基礎の本があればそれで調べれば大丈夫だよ。</div>
 </div>
 </body></html>

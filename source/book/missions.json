@@ -120,8 +120,8 @@
           "replace": "enemyMax: 5,"
         },
         {
-          "after": "  enemySpeed: 65,   // てきの はやさ",
-          "before": "  enemySpeed: 55,   // てきの はやさ",
+          "after": "  enemySpeed: 50,   // てきの はやさ。大きくすると敵が速く迫ってくる",
+          "before": "  enemySpeed: 40,   // てきの はやさ。大きくすると敵が速く迫ってくる",
           "find": "enemySpeed: 40,",
           "replace": "enemySpeed: 50,"
         },
@@ -158,14 +158,14 @@
           "replace": "const kind = forceKind || (Math.random() < 0.35 ? \"fast\" : \"slime\");"
         },
         {
-          "after": "  castSelectedMagic();  // 選んだ魔法（雷・火・氷）を使う",
+          "after": "  castSelectedMagic();",
           "before": "  showMessage(\"まだ まほうを おぼえていない！\", 1.4);",
           "find": "showMessage(\"まだ まほうを おぼえていない！\", 1.4);",
           "replace": "castSelectedMagic();"
         },
         {
-          "after": "const BOSS_ON = true;   // trueにするとボスが出る（ミッション11で変える）",
-          "before": "const BOSS_ON = false;   // trueにするとボスが出る（ミッション11で変える）",
+          "after": "const BOSS_ON = true;",
+          "before": "const BOSS_ON = false;",
           "find": "const BOSS_ON = false;",
           "replace": "const BOSS_ON = true;"
         }
@@ -177,8 +177,8 @@
       "id": 12,
       "patches": [
         {
-          "after": "const MODE = \"versus\";     // \"solo\"＝一人用、\"versus\"＝二人対戦（ミッション12で変える）",
-          "before": "const MODE = \"solo\";     // \"solo\"＝一人用、\"versus\"＝二人対戦（ミッション12で変える）",
+          "after": "const MODE = \"versus\";",
+          "before": "const MODE = \"solo\";",
           "find": "const MODE = \"solo\";",
           "replace": "const MODE = \"versus\";"
         },
@@ -206,12 +206,12 @@
           "find": "hpMul: 1.15,",
           "replace": "hpMul: 1.6,",
           "before": "    hpMul: 1.15,      // 敵の体力の倍率",
-          "after": "    hpMul: 1.6,       // 敵の体力の倍率"
+          "after": "    hpMul: 1.6,      // 敵の体力の倍率"
         },
         {
           "find": "need: 50,",
-          "replace": "need: 25,",
-          "before": "    need: 25,         // ボスが出るまでに倒す数",
+          "replace": "need: 15,",
+          "before": "    need: 50,         // ボスが出るまでに倒す数",
           "after": "    need: 15,         // ボスが出るまでに倒す数"
         },
         {
