@@ -1048,7 +1048,6 @@ const queued = {
 // JavaScriptとしては：keyMap[e.key] のように、[] の中に文字を入れて
 // プロパティを取り出すこともできる。名前が決まっていないときに使う。
 const keyMap = { ArrowLeft:"left", ArrowRight:"right", ArrowUp:"jump", " ":"atk",
-                 x:"magic", X:"magic",
                  a:"p2left", A:"p2left", d:"p2right", D:"p2right",
                  w:"p2jump", W:"p2jump", f:"p2atk", F:"p2atk" };
 
@@ -1058,15 +1057,15 @@ const keyMap = { ArrowLeft:"left", ArrowRight:"right", ArrowUp:"jump", " ":"atk"
 // e.preventDefault() は、ブラウザのいつもの動き（画面のスクロール等）
 // を止める命令。
 
-// このゲームでは：1・2・3・4キーで魔法をそのまま使い、Cキーで順番に切り替える。
-// % MAGICS.length は、最後の次が最初に戻るための余りの計算。
+// このゲームでは：Z・X・C・Vキー（1・2・3・4キーでも同じ）で、
+// 雷・火・氷・回復の魔法をそのまま使う。選んでから使う形ではない。
 // Scratchでいう『○○キーが押されたとき』：出来事（イベント）を予約しておく書き方。
 window.addEventListener("keydown", e => {
-  if (e.key === "1") castMagicIndex(0);
-  else if (e.key === "2") castMagicIndex(1);
-  else if (e.key === "3") castMagicIndex(2);
-  else if (e.key === "4") castMagicIndex(3);
-  else if (e.key === "c" || e.key === "C") selectMagic((game.magicIndex + 1) % MAGICS.length);
+  const k = e.key.toLowerCase();
+  if (k === "z" || e.key === "1") castMagicIndex(0);       // Z / 1：雷
+  else if (k === "x" || e.key === "2") castMagicIndex(1);  // X / 2：火
+  else if (k === "c" || e.key === "3") castMagicIndex(2);  // C / 3：氷
+  else if (k === "v" || e.key === "4") castMagicIndex(3);  // V / 4：回復
   if (keyMap[e.key]) {
     keys[keyMap[e.key]] = true;
     if (!e.repeat && queued[keyMap[e.key]] !== undefined) queued[keyMap[e.key]] = true;
@@ -1480,8 +1479,10 @@ function endGame(clear, text) {
 
 // このゲームでは：
 // はやいスライムの割合は、ステージ設定の fastRate に寄せる判定が
-// 下にある。ボスは画面の右側から、普通の敵は左右の外から出る。
-// x が -50 や W + 50 なのは、画面の外から歩いて入ってくるため。
+// 下にある。敵は全員、画面の外から歩いて入ってくる。
+// x が -80 や W + 80（ボスは W + 140）なのは、体の半分より外に
+// 出しておいて、入ってくる姿が見えるようにするため。画面の端に
+// 主人公がいても、突然同じ場所に現れてぶつかることはない。
 // hop は跳ねる動きの位相、flash は当たったときの光の残り時間、
 // lastSwing は「同じ剣の振りで二重に当たらない」ための覚え書き、
 // freeze は凍っている残り時間、chargeTimer と charging は
@@ -1511,7 +1512,7 @@ function spawnEnemy(forceKind) {
   const e = {
     kind: ekind, type, hp, maxHp: hp,
     speedMul: boss ? cfg.bossSpeed : type.speedMul * cfg.speedMul,
-    x: isBoss({ kind: ekind }) ? W - 110 : (fromLeft ? -50 : W + 50),
+    x: isBoss({ kind: ekind }) ? W + 140 : (fromLeft ? -80 : W + 80),
     y: GROUND_Y, vx: 0, vy: 0, hop: Math.random() * Math.PI * 2,
     flash: 0, lastSwing: -1, dead: false, minionTimer: 4, freeze: 0,
     chargeTimer: 2.6, charging: 0, shootTimer: 2.2,
@@ -1771,7 +1772,7 @@ function castMagic() {
 
 
 // castMagicIndex：番号で指定した魔法を、そのまま使う関数。
-// 絵のボタンを押したときと、1・2・3・4キーを押したときに呼ばれる。
+// 絵のボタンを押したときと、Z・X・C・Vキー（1・2・3・4でも同じ）を押したときに呼ばれる。
 
 // JavaScriptとしては：関数の中で別の関数を呼ぶことができる。
 // selectMagic で選んでから castMagic で使う、という2つの仕事を
@@ -1992,6 +1993,13 @@ function bodyDistance(e) { return 24 + 28 * e.type.scale; }
 // 変わる。新しい技を足すなら、配列に名前を足して判定を1つ増やそう。
 // つぎにやりたくなったら：ボスを変える
 function updateBoss(e, dirToHero, sp, dt) {
+  // 画面の外から入ってくる間は、技を出さずに近づくだけ。
+  // 姿が見える前に攻撃が始まらないようにするため。
+  if (e.x > W + 40 || e.x < -40) {
+    e.x += dirToHero * sp * dt;
+    return;
+  }
+
   e.actionTimer -= dt;
 
   if (e.actionTime > 0) {
@@ -2207,7 +2215,10 @@ function update(dt) {
       }
 
 
-      e.x = Math.max(26, Math.min(W - 26, e.x));
+      // 画面の外から入ってくる途中なので、画面の端で止めない。
+      // ここで x を画面の中に丸めると、出現した瞬間に端へ
+      // 引き戻されて、突然現れたように見えてしまう。
+      e.x = Math.max(-160, Math.min(W + 180, e.x));
 
       // 剣の当たり判定：敵の左右の端が剣の四角と重なっていて、
       // 上下も重なっていて、同じ振りでまだ当たっていないときだけ当たる。
@@ -2251,7 +2262,7 @@ function update(dt) {
           game.hero.x = Math.max(34, Math.min(W - 34,
             game.hero.x + dir * overlap * heroShare));
           if (!isBoss(e)) {
-            e.x = Math.max(26, Math.min(W - 26,
+            e.x = Math.max(-160, Math.min(W + 180,
               e.x - dir * overlap * (1 - heroShare)));
           }
           if (game.hero.swing > 0) game.hero.lunge = 0;
@@ -2694,7 +2705,9 @@ function drawHero(h) {
       if (h !== game.hero) ctx.filter = "hue-rotate(150deg) saturate(1.5)";
 
       // 2Pは色違い
-      ctx.drawImage(spriteImages[key], -58, -110, 116, 116);
+      // 絵の下端が地面より少し下に来るように描く。ぴったりだと
+      // 足元に隙間が見えて、浮いているように見えるため。
+      ctx.drawImage(spriteImages[key], -58, -104, 116, 116);
       ctx.filter = "none";
       if (h.swing > 0) {
         const p = 1 - h.swing / (h.swingDur || 0.22);
@@ -2939,11 +2952,14 @@ function drawEnemy(e) {
     const w = 104 * s, hgt = 104 * s;
     ctx.save();
     ctx.translate(e.x, e.y);
-    ctx.fillStyle = "rgba(0,0,0,.32)";
+    // 影は地面の上に広く置く。体の下端は地面より下まで沈めて、
+    // 足元から向こうの背景が見えないようにする（浮いて見える原因）。
+    ctx.fillStyle = "rgba(0,0,0,.38)";
     ctx.beginPath();
-    ctx.ellipse(0, GROUND_Y - e.y + 3, 38 * s, 7 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, GROUND_Y - e.y + 5, 42 * s, 8 * s, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.translate(0, hopY + 2);
+    const sink = Math.min(16, 13 * s);
+    ctx.translate(0, hopY + sink);
     ctx.scale(squash, 2 - squash);
     if (e.flash > 0) ctx.globalAlpha = 0.55;
     if (e.freeze > 0) ctx.filter = "hue-rotate(160deg) brightness(1.25) saturate(0.7)";
@@ -2984,11 +3000,11 @@ function drawEnemy(e) {
   const hopY = Math.abs(Math.sin(e.hop)) * -6 * s;
   ctx.save();
   ctx.translate(e.x, e.y);
-  ctx.fillStyle = "rgba(0,0,0,.32)";
+  ctx.fillStyle = "rgba(0,0,0,.38)";
   ctx.beginPath();
-  ctx.ellipse(0, GROUND_Y - e.y + 3, 36 * s, 7 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, GROUND_Y - e.y + 5, 40 * s, 8 * s, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.translate(0, hopY + 2);
+  ctx.translate(0, hopY + Math.min(12, 9 * s));
   ctx.scale(squash * s, (2 - squash) * s);
   const body = e.flash > 0 ? "#ffffff" : e.type.color;
   const grad = ctx.createLinearGradient(0, -62, 0, 0);

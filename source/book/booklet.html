@@ -241,7 +241,7 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
     <li>スライムを斬ると、ダメージの数字が<ruby>跳<rt>と</rt></ruby>ねるよ。攻撃を続けて押すと、1回目→2回目の払い切り→3回目の跳んで斬る連続攻撃になる。3回目はダメージも吹き飛ばしも強いよ。たまに大きな数字が出るのは「クリティカル」！</li>
     <li>倒すと<ruby>魔法<rt>まほう</rt></ruby>ゲージ（たまった量を見せるメーター）が大きくたまり、<ruby>剣<rt>けん</rt></ruby>を当てるだけでも少しずつたまるよ。ボス戦でも攻撃を当て続ければ魔法が使える。ゲージがたまったら、魔法の絵をタップして使おう。</li>
     <li>ステージ1は30匹、2は40匹、3は50匹倒すと、ボスが出てくる。ボスを倒すとクリア画面が出て、「つぎのステージへ」ボタンを押すと次のステージへ進むよ。音は、<ruby>最初<rt>さいしょ</rt></ruby>のタップで始まるよ。画面の上の小さな「♪ おと」ボタンで消したり付けたりできるよ。音が出ないときは、そのボタンが「♪ おと ON」になっているかと、iPhoneの横の消音スイッチを<ruby>確認<rt>かくにん</rt></ruby>してね。</li>
-    <li><ruby>魔法<rt>まほう</rt></ruby>は4<ruby>種類<rt>しゅるい</rt></ruby>。画面右側の ⚡🔥❄💚 の絵をタップ（キーボードは1・2・3・4キー）すると、その魔法がそのまま出るよ。Cキーで選んでXキーで使う方法もあるよ。</li>
+    <li><ruby>魔法<rt>まほう</rt></ruby>は4<ruby>種類<rt>しゅるい</rt></ruby>。画面右側の ⚡🔥❄💚 の絵をタップするか、キーボードで Z・X・C・Vキー（<ruby>雷<rt>かみなり</rt></ruby>・火・氷・回復の順。1・2・3・4キーでも同じ）を押すと、その魔法がそのまま出るよ。</li>
     <li>剣が当たると、ボスじゃない<ruby>敵<rt>てき</rt></ruby>は吹き飛ぶよ（ノックバック）。攻撃を受けたら少しの間点滅して無敵になる。その間は敵をすり抜けられるから、重なってしまったら逃げよう。危ないときは二段ジャンプで逃げて、<ruby>体力<rt>たいりょく</rt></ruby>が減ったら💚回復の魔法を使おう。</li>
     <li>やられてしまっても、そのステージから再挑戦できるよ。</li>
   </ul>
@@ -674,7 +674,8 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
 </div>
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>敵を出すのは、Scratchの「クローンを作る」と同じ考え方だよ。
-  コードでは、敵1匹分の<ruby>情報<rt>じょうほう</rt></ruby>カード（オブジェクト）を作って、配列に push（追加）する。</p></div>
+  コードでは、敵1匹分の<ruby>情報<rt>じょうほう</rt></ruby>カード（オブジェクト）を作って、配列に push（追加）する。
+  敵は<ruby>画面<rt>がめん</rt></ruby>の外から歩いて入ってくるので、入ってくる姿が見えるよ。ボスも同じだよ。</p></div>
   <div class="check"><b>チェック：</b> □ スライムが登場した</div>
 </div>
 <div class="page">
@@ -767,11 +768,12 @@ table.scratch th, table.scratch td { padding: 6px 9px; line-height: 1.5; }
   <div class="point"><div class="point-head">★ else / else if：そうでなければ</div>
   <p>JavaScriptとしては、<b>else</b> は「if の<ruby>条件<rt>じょうけん</rt></ruby>がうそだったとき」の<ruby>命令<rt>めいれい</rt></ruby>、<b>else if</b> は「そうでなくて、もし次の条件が本当なら」という判定のつなぎ方だよ。
   Scratchの「もし〜なら、でなければ」に相当する。</p>
-  <div class="code after"><pre>if (e.key === "1") castMagicIndex(0);
-else if (e.key === "2") castMagicIndex(1);
-else if (e.key === "3") castMagicIndex(2);
-else if (e.key === "4") castMagicIndex(3);</pre></div>
-  <p>このゲームでは、1・2・3・4キーで<ruby>魔法<rt>まほう</rt></ruby>を使う判定がこの形だよ。上から順に比べて、<ruby>最初<rt>さいしょ</rt></ruby>に当たった1つだけが<ruby>実行<rt>じっこう</rt></ruby>される。</p></div>
+  <div class="code after"><pre>const k = e.key.toLowerCase();
+if (k === "z" || e.key === "1") castMagicIndex(0);
+else if (k === "x" || e.key === "2") castMagicIndex(1);
+else if (k === "c" || e.key === "3") castMagicIndex(2);
+else if (k === "v" || e.key === "4") castMagicIndex(3);</pre></div>
+  <p>このゲームでは、Z・X・C・Vキー（1・2・3・4キーでも同じ）で<ruby>魔法<rt>まほう</rt></ruby>を使う判定がこの形だよ。上から順に比べて、<ruby>最初<rt>さいしょ</rt></ruby>に当たった1つだけが<ruby>実行<rt>じっこう</rt></ruby>される。</p></div>
   <div class="point"><div class="point-head">★ while文：条件が本当の間、繰り返す</div>
   <p>JavaScriptとしては、<b>while (条件) { 命令 }</b> は、条件が本当の間ずっと繰り返す書き方だよ。
   for と違い、回数が決まっていない繰り返しに使う。終わる条件を間違えると止まらなくなるので<ruby>注意<rt>ちゅうい</rt></ruby>。
@@ -1130,7 +1132,7 @@ h.x += (targetX - h.x) * 0.1;</pre></div>
     <li>🔥 ほのお（ゲージ50）：目の前の敵に320ダメージ</li>
     <li>❄ こおり（ゲージ40）：敵全員を<ruby>凍<rt>こお</rt></ruby>らせて3秒止める</li>
     <li>💚 かいふく（ゲージ40）：自分の<ruby>体力<rt>たいりょく</rt></ruby>を60回復する。回復する量は MAGICS の heal で変えられるよ</li>
-    <li>画面右側の ⚡🔥❄💚 の絵をタップ（キーボードは1・2・3・4キー）すると、その<ruby>魔法<rt>まほう</rt></ruby>がそのまま出るよ。魔法を使うと、<ruby>主人公<rt>しゅじんこう</rt></ruby>が<ruby>剣<rt>けん</rt></ruby>を空へ掲げて少しためてから魔法が出て、余韻も長く残るよ。長さは MAGICS の castTime で変えられるよ。</li>
+    <li>画面右側の ⚡🔥❄💚 の絵をタップするか、Z・X・C・Vキー（雷・火・氷・回復の順。1・2・3・4キーでも同じ）を押すと、その<ruby>魔法<rt>まほう</rt></ruby>がそのまま出るよ。魔法を使うと、<ruby>主人公<rt>しゅじんこう</rt></ruby>が<ruby>剣<rt>けん</rt></ruby>を空へ掲げて少しためてから魔法が出て、余韻も長く残るよ。長さは MAGICS の castTime で変えられるよ。</li>
   </ul>
   <p class="step">ステップ3：ボスを出す</p>
   
