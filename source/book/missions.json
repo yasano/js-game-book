@@ -1,0 +1,239 @@
+{
+  "missions": [
+    {
+      "id": 1,
+      "title": "キャラクターを登場させよう",
+      "patches": [
+        {
+          "find": "hero: false,",
+          "replace": "hero: true,",
+          "before": "hero: false,",
+          "after": "hero: true,"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 2,
+      "title": "見た目を変えて、左右に動かそう",
+      "patches": [
+        {
+          "find": "move: false,",
+          "replace": "move: true,",
+          "before": "move: false,",
+          "after": "move: true,"
+        },
+        {
+          "find": "const USE_SPRITE = false;",
+          "replace": "const USE_SPRITE = true;",
+          "before": "const USE_SPRITE = false;",
+          "after": "const USE_SPRITE = true;"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 3,
+      "title": "ジャンプできるようにしよう",
+      "patches": [
+        {
+          "find": "jump: false,",
+          "replace": "jump: true,",
+          "before": "jump: false,",
+          "after": "jump: true,"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 4,
+      "title": "剣を振れるようにしよう",
+      "patches": [
+        {
+          "find": "sword: false,",
+          "replace": "sword: true,",
+          "before": "sword: false,",
+          "after": "sword: true,"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 5,
+      "title": "敵を登場させよう",
+      "patches": [
+        {
+          "find": "enemy: false,",
+          "replace": "enemy: true,",
+          "before": "enemy: false,",
+          "after": "enemy: true,"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 6,
+      "title": "敵と攻撃し合おう",
+      "patches": [
+        {
+          "find": "enemyAttack: false,",
+          "replace": "enemyAttack: true,",
+          "before": "enemyAttack: false,",
+          "after": "enemyAttack: true,"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 7,
+      "title": "敵の体力を減らそう",
+      "patches": [
+        {
+          "find": "enemyHp: false,",
+          "replace": "enemyHp: true,",
+          "before": "enemyHp: false,",
+          "after": "enemyHp: true,"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 8,
+      "title": "敵を倒して、次々出てくるようにしよう",
+      "patches": [
+        {
+          "find": "repeat: false,",
+          "replace": "repeat: true,",
+          "before": "repeat: false,",
+          "after": "repeat: true,"
+        }
+      ],
+      "file": "game.js"
+    },
+    {
+      "id": 9,
+      "patches": [
+        {
+          "after": "  enemyMax: 5,      // てきが 一度に出る 最大の数",
+          "before": "  enemyMax: 3,      // てきが 一度に出る 最大の数",
+          "find": "enemyMax: 3,",
+          "replace": "enemyMax: 5,"
+        },
+        {
+          "after": "  enemySpeed: 65,   // てきの はやさ",
+          "before": "  enemySpeed: 55,   // てきの はやさ",
+          "find": "enemySpeed: 40,",
+          "replace": "enemySpeed: 50,"
+        },
+        {
+          "after": "  swordDamage: 50,  // けんの ダメージ",
+          "before": "  swordDamage: 30,  // けんの ダメージ",
+          "find": "swordDamage: 30,",
+          "replace": "swordDamage: 50,"
+        }
+      ],
+      "title": "数字を変えて、ゲームを変えよう",
+      "file": "game.js"
+    },
+    {
+      "id": 10,
+      "patches": [
+        {
+          "find": "name: \"ゆうしゃ\",",
+          "replace": "name: \"カイト\",",
+          "before": "  name: \"ゆうしゃ\",        // 主人公の 名前",
+          "after": "  name: \"カイト\",        // 主人公の 名前"
+        }
+      ],
+      "title": "自分のキャラクターの名前にしよう",
+      "file": "game.js"
+    },
+    {
+      "id": 11,
+      "patches": [
+        {
+          "after": "  const kind = forceKind || (Math.random() < 0.35 ? \"fast\" : \"slime\");",
+          "before": "  const kind = forceKind || \"slime\";",
+          "find": "const kind = forceKind || \"slime\";",
+          "replace": "const kind = forceKind || (Math.random() < 0.35 ? \"fast\" : \"slime\");"
+        },
+        {
+          "after": "  castSelectedMagic();  // 選んだ魔法（雷・火・氷）を使う",
+          "before": "  showMessage(\"まだ まほうを おぼえていない！\", 1.4);",
+          "find": "showMessage(\"まだ まほうを おぼえていない！\", 1.4);",
+          "replace": "castSelectedMagic();"
+        },
+        {
+          "after": "const BOSS_ON = true;   // trueにするとボスが出る（ミッション11で変える）",
+          "before": "const BOSS_ON = false;   // trueにするとボスが出る（ミッション11で変える）",
+          "find": "const BOSS_ON = false;",
+          "replace": "const BOSS_ON = true;"
+        }
+      ],
+      "title": "はやいスライムと、魔法（雷・火・氷・回復）と、ボス",
+      "file": "game.js"
+    },
+    {
+      "id": 12,
+      "patches": [
+        {
+          "after": "const MODE = \"versus\";     // \"solo\"＝一人用、\"versus\"＝二人対戦（ミッション12で変える）",
+          "before": "const MODE = \"solo\";     // \"solo\"＝一人用、\"versus\"＝二人対戦（ミッション12で変える）",
+          "find": "const MODE = \"solo\";",
+          "replace": "const MODE = \"versus\";"
+        },
+        {
+          "after": "  name: \"ダーク\",",
+          "before": "  name: \"ライバル\",",
+          "find": "name: \"ライバル\",",
+          "replace": "name: \"ダーク\","
+        },
+        {
+          "after": "  mainColor: \"#c0392b\",",
+          "before": "  mainColor: \"#8e44ad\",",
+          "find": "mainColor: \"#8e44ad\",",
+          "replace": "mainColor: \"#c0392b\","
+        }
+      ],
+      "title": "二人対戦モードにしよう",
+      "file": "game.js"
+    },
+    {
+      "id": 13,
+      "title": "自分好みの難しさにチューニングしよう",
+      "patches": [
+        {
+          "find": "hpMul: 1.15,",
+          "replace": "hpMul: 1.6,",
+          "before": "    hpMul: 1.15,      // 敵の体力の倍率",
+          "after": "    hpMul: 1.6,       // 敵の体力の倍率"
+        },
+        {
+          "find": "need: 50,",
+          "replace": "need: 25,",
+          "before": "    need: 25,         // ボスが出るまでに倒す数",
+          "after": "    need: 15,         // ボスが出るまでに倒す数"
+        },
+        {
+          "find": "bossHp: 5000,",
+          "replace": "bossHp: 800,",
+          "before": "    bossHp: 5000,     // ボスの体力",
+          "after": "    bossHp: 800,      // ボスの体力"
+        },
+        {
+          "find": "heroHp: 100,",
+          "replace": "heroHp: 150,",
+          "before": "  heroHp: 100,      // 主人公の体力。大きくすると何回当たっても大丈夫になる",
+          "after": "  heroHp: 150,      // 主人公の体力。大きくすると何回当たっても大丈夫になる"
+        },
+        {
+          "find": "damage: 80,",
+          "replace": "damage: 800,",
+          "before": "    cost: 100, damage: 80, size: 1,",
+          "after": "    cost: 100, damage: 800, size: 1,"
+        }
+      ],
+      "file": "game.js"
+    }
+  ]
+}

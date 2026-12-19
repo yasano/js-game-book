@@ -1,0 +1,302 @@
+/* ============================================================
+style.css ― 見た目のルール（CSS）
+index.html の <link> で読み込まれて、HTMLの部品の
+色・大きさ・場所を決める。部品そのものは index.html、
+動きは game.js。ここを変えても敵の強さなどは変わらない。
+書き方は「セレクタ { 何を: どうする; }」。
+例：#btnAtk { right: 10px; } は「id が btnAtk の部品を
+右から10pxの場所に」という意味。
+.btn は class="btn" の仲間全部、canvas や body は
+タグの名前で選ぶ。
+============================================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #101a30;
+  font-family: "Hiragino Maru Gothic ProN","Noto Sans CJK JP",sans-serif;
+}
+
+#wrap {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#stage {
+  position: relative;
+}
+
+canvas {
+  display: block;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  touch-action: none;
+}
+
+.btn {
+  position: absolute;
+  z-index: 5;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 2px solid rgba(255,255,255,.45);
+  text-shadow: 0 1px 3px rgba(0,0,0,.7);
+}
+
+.btn:active,
+.btn.on {
+  background: rgba(255,210,63,.55);
+}
+
+/* ボタンの大きさは画面の短い辺（vmin）に合わせる。
+   スマホ横持ちでもボタンが画面をふさがないように、
+   大きさに上限と下限を付けている。 */
+#stage {
+  --btn: clamp(46px, 12vmin, 60px);
+  --atk: calc(var(--btn) * 1.12);
+  --sel: clamp(32px, 8vmin, 40px);
+}
+
+#btnLeft {
+  left: 10px;
+  bottom: 10px;
+  width: var(--btn);
+  height: var(--btn);
+  font-size: 24px;
+}
+
+#btnRight {
+  left: calc(18px + var(--btn));
+  bottom: 10px;
+  width: var(--btn);
+  height: var(--btn);
+  font-size: 24px;
+}
+
+#btnJump {
+  right: calc(18px + var(--atk));
+  bottom: 10px;
+  width: var(--btn);
+  height: var(--btn);
+  font-size: 12px;
+}
+
+#btnAtk {
+  right: 10px;
+  bottom: 10px;
+  width: var(--atk);
+  height: var(--atk);
+  font-size: 13px;
+  background: rgba(231,76,60,.4);
+}
+
+#btnMagic {
+  right: 14px;
+  bottom: calc(18px + var(--atk));
+  width: calc(var(--btn) * .85);
+  height: calc(var(--btn) * .85);
+  font-size: 12px;
+  background: rgba(155,89,182,.45);
+}
+
+.magicSel {
+  bottom: calc(26px + var(--atk) + var(--btn) * .85);
+  width: var(--sel);
+  height: var(--sel);
+  font-size: 17px;
+}
+
+#btnSelHeal {
+  right: 14px;
+  background: rgba(60,190,110,.45);
+}
+
+#btnSelIce {
+  right: calc(20px + var(--sel));
+  background: rgba(60,160,220,.45);
+}
+
+#btnSelFire {
+  right: calc(26px + var(--sel) * 2);
+  background: rgba(220,90,30,.45);
+}
+
+#btnSelThunder {
+  right: calc(32px + var(--sel) * 3);
+  background: rgba(120,90,200,.45);
+}
+
+.magicSel.sel {
+  border: 3px solid #ffd23f;
+  background: rgba(255,210,63,.55);
+}
+
+/* 音ボタンは小さく、画面の上の真ん中の隅へ */
+#btnSound {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 6px;
+  bottom: auto;
+  width: auto;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-family: inherit;
+  opacity: .85;
+}
+
+#btnSound.off {
+  opacity: .5;
+}
+
+#rotateHint {
+  display: none;
+}
+
+.p2btn {
+  width: 56px;
+  height: 56px;
+  font-size: 13px;
+  display: none;
+}
+
+#btnP2Left {
+  left: 12px;
+  top: 64px;
+}
+
+#btnP2Right {
+  left: 76px;
+  top: 64px;
+}
+
+#btnP2Jump {
+  right: 76px;
+  top: 64px;
+}
+
+#btnP2Atk {
+  right: 12px;
+  top: 64px;
+  background: rgba(155,89,182,.45);
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  background: rgba(10,16,34,.55);
+  border-radius: 10px;
+  color: #fff;
+  padding: 20px;
+}
+
+#overlay h1 {
+  font-size: clamp(26px,6vw,46px);
+  text-shadow: 0 3px 0 #b3541e, 0 6px 14px rgba(0,0,0,.6);
+  letter-spacing: .04em;
+}
+
+#overlay p {
+  font-size: clamp(13px,2.6vw,17px);
+  line-height: 1.7;
+  text-shadow: 0 1px 4px #000;
+}
+
+#startBtn {
+  font-size: 22px;
+  font-weight: bold;
+  padding: 14px 46px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(#ffd23f,#f39c12);
+  color: #5b3400;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #b3541e, 0 10px 20px rgba(0,0,0,.5);
+  font-family: inherit;
+}
+
+#startBtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b3541e;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* スマホ縦持ち：ゲーム画面の下に操作デッキ（ボタンの置き場）を
+   作り、ボタンがゲーム画面に重ならないようにする。
+   デッキの高さは game.js の fitStage が足している。 */
+@media (orientation: portrait) {
+  #stage {
+    --btn: 58px;
+    background: linear-gradient(#16233f, #101a30);
+    border-radius: 10px;
+  }
+
+  #btnLeft { left: 12px; bottom: 16px; }
+  #btnRight { left: 78px; bottom: 16px; }
+  #btnJump { right: 84px; bottom: 16px; }
+  #btnAtk { right: 12px; bottom: 16px; }
+
+  #btnMagic {
+    right: 16px;
+    bottom: 92px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .magicSel {
+    bottom: 100px;
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+
+  #btnSelThunder { left: 12px; right: auto; }
+  #btnSelFire { left: 56px; right: auto; }
+  #btnSelIce { left: 100px; right: auto; }
+  #btnSelHeal { left: 144px; right: auto; }
+
+  #rotateHint {
+    display: block;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 80px;
+    z-index: 5;
+    color: rgba(255,255,255,.75);
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}

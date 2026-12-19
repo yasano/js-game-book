@@ -1,0 +1,106 @@
+<!-- ============================================================
+index.html ― 部品を置く土台（HTML）
+画面に何があるかは、ここで決まる。
+・見た目（色・大きさ・場所）は style.css
+・動きと判定の命令は game.js
+このファイルは、その2つを読み込む係でもあるよ。
+下の <link> が style.css を、最後の <script src> が
+game.js を読み込んでいる。ファイル名が合っていないと
+読み込めないので、名前を変えるときは3つとも直そう。
+Scratchでいうと、HTMLはステージにスプライトを置くこと、
+CSSはスプライトの見た目・大きさ・場所、
+JavaScriptはスクリプト（ブロックの並び）に当たるよ。
+ボタン1つの流れ：HTMLで置く → CSSで見た目 → JavaScriptで動き。
+本のミッションは、ほとんど game.js を書きかえるよ。
+「はじめて.html」はHTMLとCSSだけの最小サンプルだよ。
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0,
+                 maximum-scale=1.0, user-scalable=no,
+                 viewport-fit=cover">
+  <meta name="theme-color" content="#1b2a4a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style"
+        content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Knight and Slime">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="icon-192.png">
+
+  <title>Knight and Slime</title>
+
+  <!-- 見た目のルール（style.css）を読み込む。
+       rel="stylesheet" は「見た目の表だよ」という印、
+       href は読み込むファイルの名前。 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- HTML：画面に置くものの一覧。
+       <canvas> は絵を描くための四角い場所（ゲームの画面そのもの）。
+       <button> は指で押すための部品。開始タグと終了タグで文字を挟む。
+       id は名前札で、style.css の #btnAtk や
+       game.js の getElementById が部品を見つける手がかりになる。
+       class="btn" は見た目の仲間の名前。
+       ここでは置くだけで、見た目は style.css、
+       押されたときの動きは game.js（bindButton）が決めている。 -->
+  <div id="wrap">
+    <div id="stage">
+      <canvas id="game" width="960" height="540"></canvas>
+      <button class="btn" id="btnLeft">◀</button>
+      <button class="btn" id="btnRight">▶</button>
+      <button class="btn" id="btnJump">ジャンプ</button>
+      <button class="btn" id="btnAtk">⚔ こうげき</button>
+
+      <button class="btn magicSel" id="btnSelThunder"
+              title="かみなり">⚡</button>
+      <button class="btn magicSel" id="btnSelFire"
+              title="ほのお">🔥</button>
+      <button class="btn magicSel" id="btnSelIce"
+              title="こおり">❄</button>
+      <button class="btn magicSel" id="btnSelHeal"
+              title="かいふく">💚</button>
+
+      <button class="btn" id="btnMagic">⚡まほう</button>
+      <div id="rotateHint">📱 横向きにすると 大きく遊べるよ</div>
+      <button class="btn" id="btnSound"
+              aria-pressed="true">♪ おと ON</button>
+
+      <button class="btn p2btn" id="btnP2Left">2P◀</button>
+      <button class="btn p2btn" id="btnP2Right">2P▶</button>
+      <button class="btn p2btn" id="btnP2Jump">2Pジャンプ</button>
+      <button class="btn p2btn" id="btnP2Atk">2P⚔</button>
+
+      <!-- タイトル画面とクリア／ゲームオーバー画面を兼ねる覆い。
+           タイトル画面やエンディングを作り込むなら、
+           まずこの overlay と game.js の endGame 関数を見よう。 -->
+
+      <!-- つぎにやりたくなったら：物語 -->
+      <div id="overlay">
+        <h1>⚔ Knight and Slime ⚔</h1>
+        <p id="overlayText">スライムの大群が せめてきた！<br>
+          ◀ ▶ で あるく ／ ジャンプボタンで とぶ（空中でもう一度で二段ジャンプ）／
+          ⚔ボタンで きる<br>
+          キーボード： ← → あるく、↑ ジャンプ、
+          スペースキーで こうげき、Xキーで 選んだまほう、
+          1・2・3・4キー（または魔法の絵をタップ）で 魔法をそのまま使う<br>
+          ステージは3つ！ 各ステージのボスを倒して進もう</p>
+        <button id="startBtn">▶ スタート</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 動きの命令（game.js）を読み込む。
+       src は読み込むファイルの名前。
+       部品を全部置いたあとに読み込むので、
+       game.js はボタンや canvas をすぐつかめるよ。 -->
+  <script src="game.js"></script>
+</body>
+</html>

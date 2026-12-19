@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<style>
+  /* 背幅は SPINE 変数で調整（無線綴じ時は紙厚×本文ページ数÷2 で確定） */
+  :root { --spine: 8mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Sans CJK JP", sans-serif; background: #888; }
+  .spread { display: flex; width: calc(190mm * 2 + var(--spine)); height: 240mm;
+            margin: 10mm auto; overflow: hidden; }
+  .front, .back { width: 190mm; height: 240mm; position: relative; flex: none; }
+  .spine { width: var(--spine); height: 240mm; flex: none; position: relative; }
+  .spine .v { writing-mode: vertical-rl; position: absolute; top: 12mm; left: 50%;
+              transform: translateX(-50%); white-space: nowrap; }
+  .label { letter-spacing: .35em; font-size: 10pt; font-weight: bold; }
+  .mono { font-family: "Noto Sans Mono CJK JP", monospace; }
+
+  /* ===== 案A 紺・技術書 ===== */
+  .a .front, .a .back { background: #16283f; color: #fff; }
+  .a .spine { background: #0f1d30; color: #fff; }
+  .a .front { padding: 20mm 16mm; }
+  .a .label { color: #f5a623; }
+  .a h1 { font-size: 40pt; line-height: 1.35; margin-top: 10mm; font-weight: 900; }
+  .a h1 .js { color: #ffd23f; }
+  .a .rule { width: 22mm; height: 1.6mm; background: #f5a623; margin: 9mm 0; }
+  .a .sub { font-size: 17pt; letter-spacing: .08em; }
+  .a .sub small { display: block; font-size: 10pt; color: #9db4cc; margin-top: 2mm;
+                  letter-spacing: .2em; }
+  .a .foot { position: absolute; left: 16mm; bottom: 14mm; color: #9db4cc;
+             font-size: 10.5pt; letter-spacing: .25em; }
+  .a .back { padding: 20mm 16mm; }
+  .a .back p { font-size: 13pt; line-height: 2; }
+  .a .back .foot { left: 16mm; }
+  .a .spine .v { font-size: 9pt; letter-spacing: .15em; }
+
+  /* ===== 案B 白・入門書 ===== */
+  .b .front, .b .back { background: #fff; color: #1b2a4a; }
+  .b .spine { background: #27ae60; color: #fff; }
+  .b .front { padding: 18mm 16mm 0; }
+  .b .label { color: #27ae60; }
+  .b h1 { font-size: 42pt; line-height: 1.4; margin-top: 8mm; font-weight: 900; }
+  .b h1 .js { background: linear-gradient(transparent 62%, #ffe066 62%); }
+  .b .band { position: absolute; left: 0; right: 0; bottom: 0; height: 52mm;
+             background: #27ae60; color: #fff; padding: 10mm 16mm; }
+  .b .band .sub { font-size: 20pt; font-weight: bold; letter-spacing: .06em; }
+  .b .band small { display: block; margin-top: 3mm; font-size: 10.5pt;
+                   letter-spacing: .25em; color: #d8f3e3; }
+  .b .back { padding: 20mm 16mm; }
+  .b .back p { font-size: 13pt; line-height: 2; }
+  .b .back .band { height: 30mm; }
+  .b .spine .v { font-size: 9pt; letter-spacing: .15em; font-weight: bold; }
+
+  /* ===== 案C 深緑・冒険 ===== */
+  .c .front, .c .back { background: #173d2c; color: #f7f0dc; }
+  .c .spine { background: #102b1f; color: #f7f0dc; }
+  .c .front { padding: 24mm 16mm; text-align: center;
+              font-family: "Noto Serif CJK JP", serif; }
+  .c .label { color: #d9b45b; }
+  .c h1 { font-size: 36pt; line-height: 1.55; margin-top: 12mm; font-weight: 700; }
+  .c .rule { width: 16mm; height: .5mm; background: #d9b45b; margin: 10mm auto; }
+  .c .sub { font-size: 16pt; letter-spacing: .3em; }
+  .c .dots { position: absolute; left: 0; right: 0; bottom: 18mm; text-align: center; }
+  .c .dots span { display: inline-block; border-radius: 50%; background: #7fc98f;
+                  margin: 0 2mm; vertical-align: bottom; opacity: .85; }
+  .c .back { padding: 24mm 16mm; font-family: "Noto Serif CJK JP", serif; }
+  .c .back p { font-size: 12.5pt; line-height: 2.1; }
+  .c .spine .v { font-size: 9pt; letter-spacing: .2em;
+                 font-family: "Noto Serif CJK JP", serif; }
+</style></head>
+<body>
+
+<!-- 案A -->
+<div class="spread a" id="cover-a">
+  <div class="back">
+    <div class="label">SCRATCH の次に</div>
+    <p style="margin-top:10mm">何もない画面から、<br>自分のゲームを育てていく。</p>
+    <div class="foot mono">HTML / CSS / JavaScript</div>
+  </div>
+  <div class="spine"><div class="v">ゲームを作って学ぶ JavaScript プログラミング入門　Knight and Slime</div></div>
+  <div class="front">
+    <div class="label">SCRATCH の次に</div>
+    <h1>ゲームを作って学ぶ<br><span class="js">JavaScript</span><br>プログラミング入門</h1>
+    <div class="rule"></div>
+    <div class="sub mono">Knight and Slime<small>剣士とスライムの大群</small></div>
+    <div class="foot mono">HTML / CSS / JavaScript</div>
+  </div>
+</div>
+
+<!-- 案B -->
+<div class="spread b" id="cover-b">
+  <div class="back">
+    <div class="label">SCRATCH の次に</div>
+    <p style="margin-top:10mm">何もない画面から、<br>自分のゲームを育てていく。</p>
+    <div class="band"><small class="mono">HTML / CSS / JavaScript</small></div>
+  </div>
+  <div class="spine"><div class="v">ゲームを作って学ぶ JavaScript プログラミング入門　Knight and Slime</div></div>
+  <div class="front">
+    <div class="label">SCRATCH の次に</div>
+    <h1>ゲームを作って学ぶ<br><span class="js">JavaScript</span><br>プログラミング入門</h1>
+    <div class="band">
+      <div class="sub">Knight and Slime</div>
+      <small>剣士とスライムの大群　HTML / CSS / JavaScript</small>
+    </div>
+  </div>
+</div>
+
+<!-- 案C -->
+<div class="spread c" id="cover-c">
+  <div class="back">
+    <div class="label">SCRATCH の次に</div>
+    <p style="margin-top:10mm">何もない画面から、<br>自分のゲームを育てていく。</p>
+  </div>
+  <div class="spine"><div class="v">ゲームを作って学ぶ JavaScript プログラミング入門　Knight and Slime</div></div>
+  <div class="front">
+    <div class="label">SCRATCH の次に</div>
+    <h1>ゲームを作って学ぶ<br>JavaScript<br>プログラミング入門</h1>
+    <div class="rule"></div>
+    <div class="sub">Knight and Slime</div>
+    <div class="dots">
+      <span style="width:4mm;height:4mm"></span><span style="width:7mm;height:7mm"></span><span style="width:11mm;height:11mm"></span><span style="width:7mm;height:7mm"></span><span style="width:4mm;height:4mm"></span>
+    </div>
+  </div>
+</div>
+
+</body></html>

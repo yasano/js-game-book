@@ -1,0 +1,68 @@
+<!-- ============================================================
+  はじめてのページ（HTMLとCSSを体験する最小サンプル）
+  キャラクターも動きも無い、文字とボタンだけの最小のページだよ。
+
+  このサンプルは小さいので、CSSを <style> の中に書いている。
+  ゲーム本体は大きいので、3つのファイルに分けているよ。
+  ・index.html … 部品を置く土台（HTML）
+  ・style.css  … 見た目のルール（CSS）
+  ・game.js    … 動きと判定の命令（JavaScript）
+  index.html が <link> で style.css を、
+  <script src="game.js"> で game.js を読み込んでいる。
+  小さいページは1ファイル、大きいゲームは分ける、という使い分けだね。
+
+  Scratchでいうと：
+  HTMLは「ステージにスプライトを置くこと」、
+  CSSは「スプライトの見た目・大きさ・場所」、
+  JavaScriptは「スクリプト（ブロックの並び）」に当たるよ。
+============================================================ -->
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+
+  <title>はじめてのページ</title>
+
+  <style>
+    /* CSS：見た目のルール。
+       左側が「どの部品に」（セレクタ）、
+       { } の中が「どういう見た目か」。
+       body はページ全体、h1 は見出し、
+       .btn は class="btn" の部品、という選び方だよ。
+       #title のように # を付けると id で選べる。 */
+    body {
+      background: #dceeff;
+      font-family: sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      color: #1b2a4a;
+    }
+
+    .btn {
+      background: #f39c12;
+      color: #ffffff;
+      font-size: 20px;
+      padding: 12px 36px;
+      border: none;
+      border-radius: 999px;
+    }
+
+  </style>
+
+</head>
+
+<body>
+  <!-- HTML：画面に置くものの一覧。
+       <h1>〜</h1> のように、開始タグと終了タグで文字を挟む。
+       id は部品の名前札。CSSやJavaScriptが
+       部品を見つける手がかりになる。
+       class は「同じ見た目の仲間」の名前。
+       CSSの .btn がこれを選ぶ。 -->
+  <h1 id="title">はじめてのページ</h1>
+  <p id="message">これはHTMLで置いた文字だよ。</p>
+  <button class="btn" id="startBtn">スタート</button>
+</body>
+</html>
