@@ -117,17 +117,8 @@ canvas {
   background: rgba(231,76,60,.4);
 }
 
-#btnMagic {
-  right: 14px;
-  bottom: calc(18px + var(--atk));
-  width: calc(var(--btn) * .85);
-  height: calc(var(--btn) * .85);
-  font-size: 12px;
-  background: rgba(155,89,182,.45);
-}
-
 .magicSel {
-  bottom: calc(26px + var(--atk) + var(--btn) * .85);
+  bottom: calc(18px + var(--atk));
   width: var(--sel);
   height: var(--sel);
   font-size: 17px;
@@ -295,15 +286,8 @@ canvas {
   #btnJump { right: 84px; bottom: 16px; }
   #btnAtk { right: 12px; bottom: 16px; }
 
-  #btnMagic {
-    right: 16px;
-    bottom: 92px;
-    width: 52px;
-    height: 52px;
-  }
-
-  .magicSel {
-    bottom: 100px;
+    .magicSel {
+    bottom: 84px;
     width: 38px;
     height: 38px;
     font-size: 18px;

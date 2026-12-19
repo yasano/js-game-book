@@ -127,7 +127,7 @@ const SETTINGS = {
   enemyMax: 5,      // てきが 一度に出る 最大の数。大きくすると画面が敵だらけになる
   enemySpeed: 60,   // てきの はやさ。大きくすると敵が速く迫ってくる
   swordDamage: 50,  // けんの ダメージ（主人公の攻撃力）。大きくすると少ない回数で倒せる
-  heroSpeed: 340,   // 主人公の はやさ。大きくすると速く走れる
+  heroSpeed: 260,   // 主人公の はやさ。大きくすると速く走れる
   jumpPower: 640,   // ジャンプの つよさ。大きくすると高く跳べる
   heroHp: 100,      // 主人公の体力。大きくすると何回当たっても大丈夫になる
   knockback: 300,   // 敵を吹き飛ばす強さ。大きくすると遠くまで飛ぶ（ボスには効かない）
@@ -181,23 +181,23 @@ const MAGICS = [
   // 画面全体に雷（大技）。sizeを大きくすると雷の本数と光が増える
   {
     id: "thunder", name: "かみなり", icon: "⚡",
-    cost: 100, damage: 80, size: 1, castTime: 0.95,
+    cost: 100, damage: 220, size: 1, castTime: 0.95,
   },
   // 前方の敵に大ダメージ。range＝届く距離、size＝炎の大きさ
   {
     id: "fire", name: "ほのお", icon: "🔥",
-    cost: 50, damage: 150, range: 300, size: 1, castTime: 0.85,
+    cost: 50, damage: 320, range: 300, size: 1, castTime: 0.85,
   },
   // 敵を凍らせて止める。freeze＝止まる秒数、size＝光の強さ
   {
     id: "ice", name: "こおり", icon: "❄",
-    cost: 40, damage: 20, freeze: 3, size: 1, castTime: 0.85,
+    cost: 40, damage: 70, freeze: 3, size: 1, castTime: 0.85,
   },
 
   // 自分の体力を回復する。heal＝回復する量。大きくするとたくさん回復する
   {
     id: "heal", name: "かいふく", icon: "💚",
-    cost: 40, damage: 0, heal: 40, size: 1, castTime: 0.8,
+    cost: 40, damage: 0, heal: 60, size: 1, castTime: 0.8,
   },
 ];
 
@@ -481,7 +481,7 @@ let noiseBuffer = null;
 let soundOn = true;
 
 try {
-  soundOn = localStorage.getItem("kenshi-sound") !== "off";
+  soundOn = localStorage.getItem("kenshi-sound-v2") !== "off";
 } catch (e) { /* 保存できなくても続く */ }
 
 // ensureAudio：音の道具を用意して、鳴らせる状態にする関数。
@@ -496,6 +496,9 @@ try {
 // 後でないと出せない。だから操作のたびにここを呼んで確かめる。
 function ensureAudio() {
   try {
+    // iPhoneの消音スイッチでWeb Audioが止まる場合への対応。
+    // 「再生用」の音だとブラウザへ伝える（対応していない環境では何もしない）。
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -521,7 +524,18 @@ function ensureAudio() {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
 
-    if (audioCtx.state !== "running") audioCtx.resume();
+    if (audioCtx.state !== "running") {
+      const resumed = audioCtx.resume();
+      if (resumed && resumed.catch) resumed.catch(() => {});
+    }
+    // iOSでは、操作の中で無音の短い音を1回流すと解禁が確実になる。
+    if (audioCtx.state !== "running" && !audioCtx.__unlockTried) {
+      audioCtx.__unlockTried = true;
+      const src = audioCtx.createBufferSource();
+      src.buffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+      src.connect(audioCtx.destination);
+      src.start(0);
+    }
   } catch (e) { /* 音が出なくてもゲームは続く */ }
   return !!audioCtx;
 }
@@ -534,6 +548,16 @@ function ensureAudio() {
 //!== は「同じではない」という比べ方。=== は「同じかどうか」を
 // 比べる記号で、=（入れる）とはまったくの別物だよ。
 function unlockAudio() {
+  if (ensureAudio() && audioCtx && !audioCtx.__stateWatch) {
+    audioCtx.__stateWatch = true;
+    audioCtx.addEventListener("statechange", () => {
+      // 電話などで中断（interrupted）したら、戻ったときに再開を試みる
+      if (audioCtx.state !== "running" && soundOn && !document.hidden) {
+        const r = audioCtx.resume();
+        if (r && r.catch) r.catch(() => {});
+      }
+    });
+  }
   if (ensureAudio() && soundOn
       && typeof game !== "undefined"
       && game.state === "play" && !bgm.playing) {
@@ -542,11 +566,15 @@ function unlockAudio() {
 }
 
 window.addEventListener("pointerdown", unlockAudio);
+window.addEventListener("touchend", unlockAudio);
+window.addEventListener("click", unlockAudio);
 window.addEventListener("keydown", unlockAudio);
+window.addEventListener("pageshow", unlockAudio);
+window.addEventListener("focus", unlockAudio);
 
 // タブを離れて戻ってきたとき、音を再開するためのイベント予約。
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && audioCtx && soundOn) audioCtx.resume();
+  if (!document.hidden && soundOn) unlockAudio();
 });
 
 // 音のオン／オフボタン
@@ -567,7 +595,7 @@ soundBtn.addEventListener("click", e => {
   soundOn = !soundOn;
 
   try {
-    localStorage.setItem("kenshi-sound", soundOn ? "on" : "off");
+    localStorage.setItem("kenshi-sound-v2", soundOn ? "on" : "off");
   } catch (err) { /* 続く */ }
   refreshSoundBtn();
 
@@ -986,7 +1014,9 @@ function stopBgm() {
 // オブジェクトを作って return できる。
 function audioState() { // テスト用の入口
   return { on: soundOn, ctx: audioCtx ? audioCtx.state : "none",
-           bgm: bgm.playing, mode: bgm.mode, step: bgm.step };
+           bgm: bgm.playing, mode: bgm.mode, step: bgm.step,
+           master: masterGain ? masterGain.gain.value : null,
+           session: (navigator.audioSession && navigator.audioSession.type) || "none" };
 }
 
 // ================================================================
@@ -1096,7 +1126,6 @@ bindButton("btnLeft","left");
 bindButton("btnRight","right");
 bindButton("btnJump","jump");
 bindButton("btnAtk","atk");
-bindButton("btnMagic","magic");
 bindButton("btnP2Left","p2left");
 bindButton("btnP2Right","p2right");
 bindButton("btnP2Jump","p2jump");
@@ -1120,7 +1149,6 @@ if (MODE === "versus") {
   // JavaScriptとしては：querySelectorAll は、条件に合う部品を全部集める
   // 関数。forEach で1つ1つに同じ命令をする。
   document.querySelectorAll(".p2btn").forEach(el => el.style.display = "flex");
-  document.getElementById("btnMagic").style.display = "none";
   document.querySelectorAll(".magicSel").forEach(el => el.style.display = "none");
 }
 
@@ -1140,7 +1168,7 @@ if (MODE === "versus") {
 // spritesフォルダの画像を使う。読み込めるまではコードで描いた絵が出る。
 // 主人公のポーズ名の配列。この名前とファイル名が対応している。
 // 例："idle" → sprites/hero-idle.png
-const SPRITE_POSES = ["idle", "run1", "run2", "jump", "attack", "hurt", "magic"];
+const SPRITE_POSES = ["idle", "run1", "run2", "jump", "attack", "attack2", "attack3", "hurt", "magic"];
 const spriteImages = {};
 
 // loadSprite：絵を1枚読みに行く関数。引数は、覚える名前とファイル名。
@@ -1632,7 +1660,6 @@ function selectMagic(i) {
   const m = magicCfg();
   ["Thunder", "Fire", "Ice", "Heal"].forEach((n, k) =>
     document.getElementById("btnSel" + n).classList.toggle("sel", k === game.magicIndex));
-  document.getElementById("btnMagic").textContent = m.icon + "まほう";
   if (game.state === "play") showMessage(m.icon + " " + m.name + "の まほう（ゲージ" + m.cost + "）", 0.9);
 }
 
@@ -1713,7 +1740,7 @@ function unleashMagic() {
   }
 }
 
-// castMagic：魔法ボタンやXキーが押されたときに呼ばれる関数。
+// castMagic：魔法の絵やキーが押されたときに呼ばれる関数。
 
 // JavaScriptとしては：
 // MODE === "versus" || game.state!== "play" の判定で、
@@ -1783,6 +1810,7 @@ function castMagicIndex(i) {
 // Scratch対応：『x座標を○ずつ変える』は h.x += 速さ * dt。ジャンプと重力はこの関数の中。
 function updateHero(h, input, dt) {
   if (h.dead) return;
+  h.prevX = h.x;
   h.cooldown = Math.max(0, h.cooldown - dt);
   h.swing = Math.max(0, h.swing - dt);
   h.hurt = Math.max(0, h.hurt - dt);
@@ -1792,7 +1820,10 @@ function updateHero(h, input, dt) {
   h.lunge = Math.max(0, (h.lunge || 0) - dt);
   h.invuln = Math.max(0, h.invuln - dt);
   const move = STEP.move ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
-  h.vx = move * settingNum("heroSpeed", 340, 10, 1200);
+  // 攻撃中は足が止まり気味になる。横を押しながらでも速くならないので、
+  // 敵をすり抜けて反対側へ出てしまうことがない。
+  const moveFactor = h.swing > 0 ? 0.22 : 1;
+  h.vx = move * settingNum("heroSpeed", 260, 10, 1200) * moveFactor;
 
   if (move !== 0) {
     h.dir = move;
@@ -1800,7 +1831,7 @@ function updateHero(h, input, dt) {
   }
 
   h.x += h.vx * dt;
-  if (h.lunge > 0) h.x += h.dir * 230 * dt; // 連続攻撃の踏み込み
+  if (h.lunge > 0) h.x += h.dir * (h.atkStep === 3 ? 150 : 105) * dt; // 連続攻撃の踏み込み（移動速度には上乗せしすぎない）
   h.x = Math.max(34, Math.min(W - 34, h.x));
 
   // ジャンプと二段ジャンプ：地面から跳ぶのが1回目、空中でもう一度
@@ -1835,7 +1866,7 @@ function updateHero(h, input, dt) {
     h.jumpCount = 0;
   }
 
-  if (STEP.sword && input.atk && !h.atkHeld && h.cooldown <= 0) {
+  if (STEP.sword && input.atk && h.cooldown <= 0) { // 押しっぱなしでも、待ち時間が終われば次の斬りが出る
     // 連続攻撃：時間内に続けて押すと 1回目→2回目（払い切り）→3回目（跳んで斬る）
     h.atkStep = h.atkStepTimer > 0 ? (h.atkStep % 3) + 1 : 1;
     h.atkStepTimer = settingNum("comboWindow", 1.0, 0.2, 3);
@@ -1936,6 +1967,13 @@ function hurtHero(h, dmg, fromX) {
 // 1秒に何十回も呼ばれ、そのたびに少しだけ時間を進める。
 // ================================================================
 // ---------- 更新 ----------
+
+// touchDistance：敵と主人公が触れたと判定する中心同士の距離。
+// 見た目の半分の幅（主人公約30＋敵約40×大きさ）に合わせる。
+// 押し合いの距離より大きくしておくことが大事で、逆だと
+// 触れる前に押し返されてしまい、立っていても当たらなくなる。
+function touchDistance(e) { return 30 + 38 * e.type.scale; }
+function bodyDistance(e) { return 24 + 28 * e.type.scale; }
 
 // updateBoss：ボス1体の動きを進める関数。技は3通りをランダムに出す。
 // ①突進（ためてから速く進む）②弾を撃つ
@@ -2150,6 +2188,10 @@ function update(dt) {
           damageEnemy(e, swordDamageFor(game.hero), false, swordKnockFor(game.hero));
         }
 
+        if (!e.dead && Math.abs(e.x - game.hero.x) < touchDistance(e) &&
+            Math.abs(e.y - game.hero.y) < 58) {
+          hurtHero(game.hero, e.type.touch, e.x);
+        }
         continue;
       }
 
@@ -2175,35 +2217,45 @@ function update(dt) {
           e.x + 30 * e.type.scale > hb.x1 && e.x - 30 * e.type.scale < hb.x2 &&
           e.y > hb.y1 && e.y - 56 * e.type.scale < hb.y2) {
         e.lastSwing = game.hero.swingId;
+        game.hero.lunge = 0; // 当たったら踏み込みを止め、敵を追い越さない
         damageEnemy(e, swordDamageFor(game.hero), false, swordKnockFor(game.hero));
       }
 
-      // 重なり回避：主人公と敵が重なったら、押し合って離れる。
-      // 無敵時間の間は押し合わず、敵をすり抜けられるので逃げられる。
-      // JavaScriptとしては：距離（Math.abs）が近いときだけ、
-      // 向き（dir）へ少しずつ位置をずらす判定と計算だよ。
-      // このゲームでは：ボスは重いので主人公だけが押し出され、
-      // 普通の敵とは両方が少しずつ離れる。強さは SETTINGS の
-      // pushApart で変えられる。大きくすると早く離れる。
-      if (!e.dead && game.hero.invuln <= 0 &&
-          Math.abs(e.x - game.hero.x) < 46 * e.type.scale &&
-          Math.abs(e.y - game.hero.y) < 52) {
-        const dir = game.hero.x >= e.x ? 1 : -1;
-        const push = settingNum("pushApart", 320, 0, 2000) * dt;
-        game.hero.x = Math.max(34, Math.min(W - 34,
-          game.hero.x + dir * push * (isBoss(e) ? 1 : 0.6)));
-        if (!isBoss(e)) {
-          e.x = Math.max(26, Math.min(W - 26, e.x - dir * push * 0.4));
-        }
+      // 体の当たり判定を先にする。見た目が触れたら当たる。
+      // 以前は押し合い（46×大きさ）が接触（42×大きさ）より広く、
+      // 触れる前に敵が押し返されて、立っていても当たらなかった。
+      // 主人公に当たった？
+      if (!e.dead && Math.abs(e.x - game.hero.x) < touchDistance(e) &&
+          Math.abs(e.y - game.hero.y) < 58) {
+        hurtHero(game.hero, e.type.touch, e.x);
       }
 
-      // 体の当たり判定：敵と主人公の距離が近いときだけ当たる。
-      // Math.abs は、符号を取った大きさ（距離）を求める関数。
-      // 敵が大きいほど当たりやすいように、42 × 大きさで比べている。
-      // 主人公に当たった？
-      if (!e.dead && Math.abs(e.x - game.hero.x) < 42 * e.type.scale &&
-          Math.abs(e.y - game.hero.y) < 52) {
-        hurtHero(game.hero, e.type.touch, e.x);
+      // 重なり回避：体同士が深く重なったときだけ、位置を分けて離す。
+      // 速度で押し返す形だと、近づいてくる敵の速さ（約54）より
+      // 押し返し（128）が強く、敵が止まったり後退して見えた。
+      // ここでは重なった分だけを分け合うので、接近そのものは止めない。
+      // 攻撃中は敵の反対側へすり抜けないよう、主人公側を多めに戻す。
+      if (!e.dead && Math.abs(e.y - game.hero.y) < 58 &&
+          (game.hero.invuln <= 0 || game.hero.swing > 0 || game.hero.atkStepTimer > 0)) {
+        const minDist = bodyDistance(e);
+        const dx = game.hero.x - e.x;
+        if (Math.abs(dx) < minDist) {
+          // 中心を越えてしまったら、越える前の側へ戻す。
+          // 今の位置だけで向きを決めると、越えた瞬間に押し方向が
+          // 逆転して、さらに反対側へ押し出されてしまう。
+          const prevDx = (game.hero.prevX ?? game.hero.x) - e.x;
+          const dir = (game.hero.swing > 0 || game.hero.atkStepTimer > 0)
+            ? (prevDx >= 0 ? 1 : -1) : (dx >= 0 ? 1 : -1);
+          const overlap = minDist - Math.abs(dx);
+          const heroShare = isBoss(e) ? 1 : (game.hero.swing > 0 ? 0.85 : 0.55);
+          game.hero.x = Math.max(34, Math.min(W - 34,
+            game.hero.x + dir * overlap * heroShare));
+          if (!isBoss(e)) {
+            e.x = Math.max(26, Math.min(W - 26,
+              e.x - dir * overlap * (1 - heroShare)));
+          }
+          if (game.hero.swing > 0) game.hero.lunge = 0;
+        }
       }
     }
 
@@ -2602,7 +2654,7 @@ function drawBackground() {
 function heroPose(h) {
   if (h.magicPose > 0) return "magic";
   if (h.dead || h.hurt > 0) return "hurt";
-  if (h.swing > 0) return "attack";
+  if (h.swing > 0) return h.atkStep === 2 ? "attack2" : h.atkStep === 3 ? "attack3" : "attack";
   if (!h.onGround) return "jump";
   if (Math.abs(h.vx) > 10) return Math.floor(h.runTime * 9) % 2 === 0 ? "run1" : "run2";
   return "idle";
@@ -2626,19 +2678,23 @@ function drawHero(h) {
     if (spriteReady(key)) {
       ctx.save();
       ctx.translate(h.x, h.y);
-      ctx.fillStyle = "rgba(0,0,0,.25)";
+      // 影は足元（地面）に置く。跳んでいる間は地面に残し、小さく薄くする。
+      const airH = Math.max(0, GROUND_Y - h.y);
+      ctx.fillStyle = "rgba(0,0,0," + Math.max(0.1, 0.34 - airH * 0.0012) + ")";
       ctx.beginPath();
-      ctx.ellipse(0, 6, 30, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, GROUND_Y - h.y + 3, Math.max(16, 34 - airH * 0.07), 7, 0, 0, Math.PI * 2);
       ctx.fill();
       if (h.dead) ctx.rotate(h.dir * -1.35);
-      if (h.swing > 0 && h.atkStep === 2) ctx.rotate(h.dir * 0.14);
-      if (h.swing > 0 && h.atkStep === 3) ctx.rotate(h.dir * -0.2);
+      // 2回目は体をひねって横に払い、3回目は敵の方へ前傾して切りかかる。
+      // 体を空へ向けないよう、回転は小さく前向きだけにする。
+      if (h.swing > 0 && h.atkStep === 2) { ctx.translate(h.dir * 3, 2); ctx.rotate(h.dir * 0.06); }
+      if (h.swing > 0 && h.atkStep === 3) { ctx.translate(h.dir * 6, 0); ctx.rotate(h.dir * 0.1); }
       ctx.scale(h.dir, 1);
       if (h.invuln > 0 && Math.floor(game.time * 14) % 2 === 0) ctx.globalAlpha = 0.45;
       if (h !== game.hero) ctx.filter = "hue-rotate(150deg) saturate(1.5)";
 
       // 2Pは色違い
-      ctx.drawImage(spriteImages[key], -58, -112, 116, 116);
+      ctx.drawImage(spriteImages[key], -58, -110, 116, 116);
       ctx.filter = "none";
       if (h.swing > 0) {
         const p = 1 - h.swing / (h.swingDur || 0.22);
@@ -2647,8 +2703,8 @@ function drawHero(h) {
         ctx.lineWidth = h.atkStep === 3 ? 18 : 12;
         ctx.lineCap = "round";
         ctx.beginPath();
-        if (h.atkStep === 2) ctx.arc(18, -38, 66, -0.35 + p * 0.5, 0.75 + p * 0.5);
-        else if (h.atkStep === 3) ctx.arc(8, -58, 74, -1.7 + p * 1.8, -0.35 + p * 1.8);
+        if (h.atkStep === 2) { ctx.ellipse(24, -40, 72, 24, 0, -0.25 + p * 0.7, 0.55 + p * 0.7); }
+        else if (h.atkStep === 3) ctx.arc(14, -62, 76, -1.15 + p * 1.35, 0.05 + p * 1.35);
         else ctx.arc(12, -52, 60, -1.25 + p * 1.5, -0.1 + p * 1.5);
         ctx.stroke();
       }
@@ -2668,17 +2724,16 @@ function drawHero(h) {
   ctx.translate(h.x, h.y);
 
   // 影
-  ctx.fillStyle = "rgba(0,0,0,.25)";
+  ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.beginPath();
-  ctx.ellipse(0, 6, 30, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, GROUND_Y - h.y + 3, 32, 7, 0, 0, Math.PI * 2);
   ctx.fill();
   if (h.dead) ctx.rotate(h.dir * -1.35);
   ctx.scale(h.dir, 1);
   const blink = h.invuln > 0 && Math.floor(game.time * 14) % 2 === 0;
   if (blink) ctx.globalAlpha = 0.45;
   const running = Math.abs(h.vx) > 10 && h.onGround;
-  const bob = running ? Math.abs(Math.sin(h.runTime * 13)) * -4
-            : h.onGround ? Math.sin(game.time * 3.2) * 1.6 : 0;
+  const bob = running ? Math.abs(Math.sin(h.runTime * 13)) * -2 : 0;
   ctx.translate(0, bob);
 
   // マント
@@ -2725,8 +2780,8 @@ function drawHero(h) {
   // 腕と剣
   const swingP = h.swing > 0 ? 1 - h.swing / (h.swingDur || 0.22) : 0;
   const armAngle = h.swing > 0
-    ? (h.atkStep === 2 ? (-0.9 + swingP * 1.9)
-       : h.atkStep === 3 ? (-2.6 + swingP * 3.8)
+    ? (h.atkStep === 2 ? (-0.35 + swingP * 0.85)
+       : h.atkStep === 3 ? (-1.5 + swingP * 2.1)
        : (-2.1 + swingP * 2.9))
     : (running ? Math.sin(h.runTime * 13) * 0.5 - 0.25
                : -0.25);
@@ -2879,20 +2934,20 @@ function drawEnemy(e) {
   const s = e.type.scale;
 
   if (USE_SPRITE && spriteReady(e.kind)) {
-    const squash = 1 + Math.sin(e.hop) * 0.13;
-    const hopY = Math.abs(Math.sin(e.hop)) * -13 * s;
+    const squash = 1 + Math.sin(e.hop) * 0.09;
+    const hopY = Math.abs(Math.sin(e.hop)) * -6 * s;
     const w = 104 * s, hgt = 104 * s;
     ctx.save();
     ctx.translate(e.x, e.y);
-    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.fillStyle = "rgba(0,0,0,.32)";
     ctx.beginPath();
-    ctx.ellipse(0, 6, 34 * s, 8 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, GROUND_Y - e.y + 3, 38 * s, 7 * s, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.translate(0, hopY);
+    ctx.translate(0, hopY + 2);
     ctx.scale(squash, 2 - squash);
     if (e.flash > 0) ctx.globalAlpha = 0.55;
     if (e.freeze > 0) ctx.filter = "hue-rotate(160deg) brightness(1.25) saturate(0.7)";
-    ctx.drawImage(spriteImages[e.kind], -w / 2, -hgt + 6, w, hgt);
+    ctx.drawImage(spriteImages[e.kind], -w / 2, -hgt + 2, w, hgt);
     ctx.filter = "none";
 
     if (e.freeze > 0) { // 氷の結晶
@@ -2925,25 +2980,28 @@ function drawEnemy(e) {
     return;
   }
 
-  const squash = 1 + Math.sin(e.hop) * 0.13;
-  const hopY = Math.abs(Math.sin(e.hop)) * -13 * s;
+  const squash = 1 + Math.sin(e.hop) * 0.09;
+  const hopY = Math.abs(Math.sin(e.hop)) * -6 * s;
   ctx.save();
   ctx.translate(e.x, e.y);
-  ctx.fillStyle = "rgba(0,0,0,.25)";
+  ctx.fillStyle = "rgba(0,0,0,.32)";
   ctx.beginPath();
-  ctx.ellipse(0, 6, 32 * s, 8 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, GROUND_Y - e.y + 3, 36 * s, 7 * s, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.translate(0, hopY);
+  ctx.translate(0, hopY + 2);
   ctx.scale(squash * s, (2 - squash) * s);
   const body = e.flash > 0 ? "#ffffff" : e.type.color;
   const grad = ctx.createLinearGradient(0, -62, 0, 0);
   grad.addColorStop(0, body);
   grad.addColorStop(1, e.type.dark);
   ctx.fillStyle = e.flash > 0 ? "#ffffff" : grad;
+  // 地面側も丸い体（下が平らな半円にしない）
   ctx.beginPath();
-  ctx.moveTo(-34, 0);
-  ctx.bezierCurveTo(-36, -34, -20, -58, 0, -58);
-  ctx.bezierCurveTo(20, -58, 36, -34, 34, 0);
+  ctx.moveTo(-34, -8);
+  ctx.bezierCurveTo(-37, -36, -20, -60, 0, -60);
+  ctx.bezierCurveTo(20, -60, 37, -36, 34, -8);
+  ctx.bezierCurveTo(28, 3, 14, 6, 0, 6);
+  ctx.bezierCurveTo(-14, 6, -28, 3, -34, -8);
   ctx.closePath();
   ctx.fill();
 
@@ -3298,5 +3356,5 @@ window.GAME = { game, SETTINGS, STEP, HERO, HERO2, MODE, BOSS_ON, keys,
                 startGame, spawnEnemy, castMagic,
                 castSelectedMagic, selectMagic, magicCfg, castMagicIndex,
                 MAGICS, heroPose, spriteReady, spriteImages, swordDamageFor, swordKnockFor, unleashMagic,
-                damageEnemy, hurtHero, spriteReady, USE_SPRITE,
+                damageEnemy, hurtHero, spriteReady, USE_SPRITE, touchDistance, bodyDistance, update,
                 playSound, audioState, STAGES, stageCfg, advanceStage };

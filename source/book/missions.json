@@ -227,9 +227,9 @@
           "after": "  heroHp: 150,      // 主人公の体力。大きくすると何回当たっても大丈夫になる"
         },
         {
-          "find": "damage: 80,",
+          "find": "damage: 220,",
           "replace": "damage: 800,",
-          "before": "    cost: 100, damage: 80, size: 1,",
+          "before": "    cost: 100, damage: 220, size: 1,",
           "after": "    cost: 100, damage: 800, size: 1,"
         }
       ],

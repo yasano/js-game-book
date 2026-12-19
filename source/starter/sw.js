@@ -4,7 +4,7 @@
 // 普通はインターネットからファイルを取ってくるけれど、
 // キャッシュに覚えてあれば、つながっていなくても開ける。
 // 触らなくてOK。ファイル名を変えたら、ここも直す必要があるよ。
-const CACHE = "kenshi-slime-v6";
+const CACHE = "kenshi-slime-v7";
 const FILES = [
   "./",
   "./index.html",
@@ -18,6 +18,8 @@ const FILES = [
   "./sprites/hero-run2.png",
   "./sprites/hero-jump.png",
   "./sprites/hero-attack.png",
+  "./sprites/hero-attack2.png",
+  "./sprites/hero-attack3.png",
   "./sprites/hero-hurt.png",
   "./sprites/hero-magic.png",
   "./sprites/slime.png",

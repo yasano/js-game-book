@@ -171,6 +171,14 @@ POSES = {
     "attack": dict(lean=20, bob=2,
                    legs=[((32, -22), (54, -8), 1), ((-25, -27), (-50, -9), -1)],
                    hand=(60, -66), sword_ang=0.42, shield=(-38, -62), wind=0.7),
+    # 2回目：払い切り。剣を横に寝かせ、体をひねって横へ払う
+    "attack2": dict(lean=10, bob=4,
+                   legs=[((30, -20), (56, -8), 1), ((-28, -24), (-52, -10), -1)],
+                   hand=(66, -72), sword_ang=0.08, shield=(-44, -58), wind=0.9),
+    # 3回目：跳んで敵の方へ切りかかる。前傾し、剣は前下向き、脚は前へ
+    "attack3": dict(lean=30, bob=-18,
+                   legs=[((36, -30), (58, -18), 1), ((-24, -34), (-48, -26), -1)],
+                   hand=(68, -88), sword_ang=0.72, shield=(-34, -66), wind=1.1),
     "magic": dict(lean=-4, bob=-6,
                  legs=[((-16, -24), (-24, -8), 1), ((18, -23), (30, -8), 1)],
                  hand=(46, -132), sword_ang=-1.45, shield=(-48, -58), wind=0.8),
@@ -188,7 +196,7 @@ def draw_eye(c, ex, ey, look, pose_name, side=1):
         c.line([(ex - 9, ey - 7), (ex - 2 * side, ey + 3), (ex + 9, ey - 7)],
                OUTLINE, 5.5)
         return
-    if pose_name in ("attack", "magic"):
+    if pose_name.startswith("attack") or pose_name == "magic":
         # 決意の目：縦長の目の上部を、鼻側（内側）へ下がる斜めに切り落とす。
         # 左右で角度を揃え（鏡像）、上辺だけ太くして気合を出す。眉は描かない。
         w, h = 6.4, 15.5
@@ -249,6 +257,24 @@ def hero(look, pose_name):
         for sx, sy, ln in [(148, -188, 32), (176, -144, 38), (184, -90, 32)]:
             c.line([(cx + sx, ground + sy), (cx + sx + ln, ground + sy + 12)],
                    (255, 255, 255, 190), 5)
+    if pose_name == "attack2":
+        # 横に長い払い切りの軌跡（縦の弧にしない）
+        c.arc([cx - 70, ground - 150, cx + 190, ground - 34], -28, 34,
+              (120, 220, 255, 165), 40)
+        c.arc([cx - 70, ground - 150, cx + 190, ground - 34], -22, 28,
+              (255, 255, 255, 200), 17)
+        for sx, sy, ln in [(120, -104, 54), (150, -82, 46), (132, -60, 40)]:
+            c.line([(cx + sx, ground + sy), (cx + sx + ln, ground + sy + 4)],
+                   (255, 255, 255, 190), 5)
+    if pose_name == "attack3":
+        # 敵の方（前下）へ切りかかる斜めの軌跡
+        c.arc([cx - 30, ground - 226, cx + 180, ground - 16], -64, 42,
+              (255, 205, 70, 175), 46)
+        c.arc([cx - 30, ground - 226, cx + 180, ground - 16], -58, 36,
+              (255, 255, 255, 205), 19)
+        for sx, sy, ln in [(128, -176, 34), (158, -126, 38), (168, -76, 32)]:
+            c.line([(cx + sx, ground + sy), (cx + sx + ln, ground + sy + 22)],
+                   (255, 240, 190, 195), 5)
 
     # --- マント ---
     sx, sy = shoulder
@@ -284,7 +310,8 @@ def hero(look, pose_name):
     shx = cx + p["shield"][0] + lean * 0.5 - (4 if pose_name == "hurt" else 14)
     shy = ground + p["shield"][1]
     shield_ang = {"idle": -6, "run1": 11, "run2": -13, "jump": 15,
-                  "attack": -19, "hurt": 21, "magic": -27}[pose_name]
+                  "attack": -19, "attack2": -8, "attack3": -24,
+                  "hurt": 21, "magic": -27}[pose_name]
 
     # --- 胴体（短い台形） ---
     torso = [(sx - 29, sy - 12), (sx + 31, sy - 10), (hip[0] + 27, hip[1] + 6),
@@ -371,7 +398,7 @@ def hero(look, pose_name):
     c.line([(gx2, gy2), (hand[0] - (hand[0] - elbow[0]) * 0.3,
                          hand[1] - (hand[1] - elbow[1]) * 0.3)],
            look.get("armor", shade(look["main"], 1.05)), 16, outline=True)
-    sword(c, hand, p["sword_ang"], length=104, glow=(pose_name == "attack"))
+    sword(c, hand, p["sword_ang"], length=104, glow=pose_name.startswith("attack"))
     grip_hand(c, hand, p["sword_ang"], look["skin"])
 
     # --- 頭（全体の半分近く） ---
@@ -563,18 +590,19 @@ def slime(color, dark, size=256, crown=False, angry=False, fast=False, variant=N
         for i, (y, ln) in enumerate([(96, 52), (140, 68), (184, 46)]):
             c.line([(14 * s, y * s), ((14 + ln) * s, y * s)],
                    (255, 255, 255, 170), 6 * s)
-    # 体（下が潰れて広がる）
+    # 体（下側も丸い。地面に触れる所だけ少し潰れて広がる）
     body = []
-    for i in range(37):
-        a = math.pi * i / 36  # 0..π 上半分
-        w = 104 * s * (1 + 0.10 * math.sin(a) ** 3)
-        h = 168 * s
-        x = cx + math.cos(a) * w * (1.06 if fast else 1.0)
-        y = ground - math.sin(a) ** 0.82 * h
+    for i in range(73):
+        a = math.pi * 2 * i / 72
+        # 上は高く、下は浅い丸み（平らな底にしない）
+        x = cx + math.cos(a) * 106 * s * (1.06 if fast else 1.0)
+        if math.sin(a) >= 0:
+            y = ground - 34 * s - math.sin(a) ** 0.82 * 138 * s
+        else:
+            y = ground - 34 * s - math.sin(a) * 34 * s
         if fast:
-            x += (ground - y) * 0.14  # 前へ流れる
+            x += (ground - y) * 0.12
         body.append((x, y))
-    body += [(cx + 108 * s, ground), (cx - 108 * s, ground)]
     if variant == "demon":  # 魔王の翼（体の後ろ）
         for sign in (-1, 1):
             wing = [(cx + sign * 60 * s, ground - 120 * s),
@@ -588,9 +616,9 @@ def slime(color, dark, size=256, crown=False, angry=False, fast=False, variant=N
                     (cx + sign * 128 * s, ground - 182 * s)], (110, 80, 160, 255), 4 * s)
     c.poly(body, color + (255,))
     # 下部の影（内側）
-    shadow = [(cx - 96 * s, ground - 6 * s), (cx + 96 * s, ground - 6 * s),
-              (cx + 78 * s, ground - 52 * s), (cx, ground - 34 * s),
-              (cx - 78 * s, ground - 52 * s)]
+    shadow = [(cx - 92 * s, ground - 14 * s), (cx + 92 * s, ground - 14 * s),
+              (cx + 74 * s, ground - 52 * s), (cx, ground - 36 * s),
+              (cx - 74 * s, ground - 52 * s)]
     c.poly(shadow, dark + (255,), outline=False)
     # 輪郭の光（左上）と右下の影
     c.arc([cx - 100 * s, ground - 166 * s, cx + 100 * s, ground + 6 * s],
@@ -681,7 +709,7 @@ def slime(color, dark, size=256, crown=False, angry=False, fast=False, variant=N
     return c.finish()
 
 for name, look in SETS.items():
-    for pose in ["idle", "run1", "run2", "jump", "attack", "hurt", "magic"]:
+    for pose in ["idle", "run1", "run2", "jump", "attack", "attack2", "attack3", "hurt", "magic"]:
         hero(look, pose).save(OUT / f"{name}-{pose}.png")
 slime((84, 206, 96), (42, 140, 60)).save(OUT / "slime.png")
 slime((255, 158, 44), (204, 104, 0), angry=True, fast=True).save(OUT / "fast-slime.png")
