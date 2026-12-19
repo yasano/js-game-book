@@ -58,7 +58,7 @@ img.shot { width: 84%; display: block; border-radius: 10px; border: 3px solid #b
 .map-row p { margin: 2px 0; font-size: 11pt; line-height: 1.55; }
 .map-arrow { text-align: center; color: #e67e22; font-weight: bold; font-size: 11pt; margin: -5px 0; line-height: 1.2; }
 .caption { text-align: center; color: #5a6b8a; font-size: 10pt; margin-top: -4px; }
-/* 表紙は案B（白・入門書）で確定 */
+/* 表紙は案B（白・入門書）で確定（2026-12-19に選択） */
 .cover { background: #fff; color: #1b2a4a; margin: 0; padding: 18mm 16mm 0; width: 190mm; height: 239.5mm; position: relative; }
 .cover .label { color: #27ae60; letter-spacing: .35em; font-size: 10pt; font-weight: bold; }
 .cover h1 { font-size: 42pt; line-height: 1.4; margin-top: 8mm; font-weight: 900; }
@@ -462,11 +462,11 @@ pages.append(f"""
     <tr><th>操作</th><th>キーボード</th><th>画面のボタン</th></tr>
     <tr><td>左右に歩く</td><td><span class="key">←</span><span class="key">→</span></td><td>◀ ▶ ボタン</td></tr>
     <tr><td>ジャンプ（空中でもう一度で二段ジャンプ）</td><td><span class="key">↑</span></td><td>ジャンプボタン</td></tr>
-    <tr><td>{R('剣','けん')}で斬る</td><td><span class="key">スペース</span></td><td>⚔ こうげきボタン</td></tr>
+    <tr><td>{R('剣','けん')}で斬る（続けて押すと3回連続攻撃）</td><td><span class="key">スペース</span></td><td>⚔ こうげきボタン</td></tr>
     <tr><td>{R('魔法','まほう')}（ゲージが満タンのとき）</td><td><span class="key">X</span></td><td>まほうボタン</td></tr>
   </table>
   <ul>
-    <li>スライムを斬ると、ダメージの数字が跳ねるよ。たまに大きな数字が出るのは「クリティカル」！</li>
+    <li>スライムを斬ると、ダメージの数字が跳ねるよ。攻撃を続けて押すと、1回目→2回目の払い切り→3回目の跳んで斬る連続攻撃になる。3回目はダメージも吹き飛ばしも強いよ。たまに大きな数字が出るのは「クリティカル」！</li>
     <li>倒すと{R('魔法','まほう')}ゲージ（たまった量を見せるメーター）が大きくたまり、剣を当てるだけでも少しずつたまるよ。ボス戦でも攻撃を当て続ければ魔法が使える。ゲージがたまったら、魔法の絵をタップして使おう。</li>
     <li>ステージ1は30匹、2は40匹、3は50匹倒すと、ボスが出てくる。ボスを倒すとクリア画面が出て、「つぎのステージへ」ボタンを押すと次のステージへ進むよ。音は画面の上の小さな「♪ おと」ボタンで消せるよ。</li>
     <li>{R('魔法','まほう')}は4種類。画面右側の ⚡🔥❄💚 の絵をタップ（キーボードは1・2・3・4キー）すると、その魔法がそのまま出るよ。Cキーで選んで、まほうボタン（Xキー）で使う方法もあるよ。</li>
@@ -746,7 +746,7 @@ pages.append(f"""
   {code_pair(missions[4]['patches'][0], 'sword のスイッチを入れる。振るポーズに切り替わり、剣の届く範囲（当たり判定の四角）が作られるようになる。')}
   <div class="point"><div class="point-head">★ ポイント</div>
   <p>剣を振るのは、ポーズの切り替え（Scratchのコスチューム切り替え）と、
-  「剣が届く範囲」という四角の計算の組み合わせだよ。当たるかどうかは、次のミッションで敵が出てから分かる。</p></div>
+  「剣が届く範囲」という四角の計算の組み合わせだよ。続けて押すと3回連続攻撃になり、2回目は払い切り、3回目は少し跳んで斬るよ。当たるかどうかは、次のミッションで敵が出てから分かる。</p></div>
   <div class="check"><b>チェック：</b> □ 剣を振れた</div>
 </div>""")
 
@@ -1207,7 +1207,7 @@ pages.append(f"""
     <li>🔥 ほのお（ゲージ50）：目の前の敵に150ダメージ</li>
     <li>❄ こおり（ゲージ40）：敵全員を凍らせて3秒止める</li>
     <li>💚 かいふく（ゲージ40）：自分の体力を40回復する。回復する量は MAGICS の heal で変えられるよ</li>
-    <li>画面右側の ⚡🔥❄💚 の絵をタップ（キーボードは1・2・3・4キー）すると、その魔法がそのまま出るよ。魔法を使うと、主人公が剣を空へ掲げる詠唱ポーズになるよ。</li>
+    <li>画面右側の ⚡🔥❄💚 の絵をタップ（キーボードは1・2・3・4キー）すると、その魔法がそのまま出るよ。魔法を使うと、主人公が剣を空へ掲げて少しためてから魔法が出て、余韻も長く残るよ。長さは MAGICS の castTime で変えられるよ。</li>
   </ul>
   <p class="step">ステップ3：ボスを出す</p>
   {code_pair(missions[11]['patches'][2], '決まった数を倒すと、そのステージのボスが画面の右側から現れるようになるよ。ボスは突進・飛び道具・大ジャンプの3つの技をランダムに出すよ。ステージ1は王冠スライム、2は炎の角スライム、3は魔王スライムだ。')}
@@ -1282,6 +1282,8 @@ pages.append(f"""
     <tr><td><b>invulnTime</b>（無敵時間・秒）</td><td>攻撃を受けたあと長く点滅し、その間は当たらず敵をすり抜けられる</td><td>すぐまた当たるようになる</td></tr>
     <tr><td><b>pushApart</b>（押し合いの強さ）</td><td>敵と重なったとき早く離れる</td><td>重なったまま離れにくくなる</td></tr>
     <tr><td><b>bossWait</b>（ボスの技の待ち時間・秒）</td><td>ボスの技がゆっくりになる</td><td>ボスが次々技を出してくる</td></tr>
+    <tr><td><b>combo2Damage / combo3Damage</b>（連続攻撃の倍率）</td><td>2回目・3回目のダメージが強くなる</td><td>連続攻撃の強さの差が小さくなる</td></tr>
+    <tr><td><b>combo3Knockback / comboWindow</b></td><td>3回目で遠くへ吹き飛ばし、ゆっくり押してもつながる</td><td>吹き飛ばしが弱く、速く押さないとつながらない</td></tr>
   </table>
   <p class="step">敵とステージの数字 ― ステージの設定</p>
   <table>
@@ -1302,11 +1304,12 @@ pages.append(f"""
     <tr><td><b>heal</b>（回復する量）</td><td>💚かいふくで体力がたくさん戻る</td><td>少ししか回復しない</td></tr>
     <tr><td><b>freeze</b>（凍る秒数）</td><td>❄こおりで敵が長く止まる</td><td>すぐ動き出す</td></tr>
     <tr><td><b>range / size</b>（届く距離／見た目の大きさ）</td><td>🔥ほのおが遠くまで届き、見た目も派手になる</td><td>近くにしか届かなくなる</td></tr>
+    <tr><td><b>castTime</b>（詠唱と余韻の長さ・秒）</td><td>ためてから出て、魔法の姿と余韻が長く残る</td><td>すぐ出て、すぐ終わる</td></tr>
   </table>
   <div class="point"><div class="point-head">★ 仕組みも設定で変えられる</div>
   <p>回復魔法、魔法の絵をタップ／キーで発動、ボスの3つの技（突進・飛び道具・大ジャンプ）と右側からの登場、
-  二段ジャンプ、ノックバック、無敵時間、敵と重なったときの押し合い。これらは全部、
-  上の表の数字（heal・bossWait・knockback・invulnTime・pushApart など）で強さや長さを変えられる設定になっているよ。
+  二段ジャンプ、3回連続攻撃、魔法の詠唱と余韻、ノックバック、無敵時間、敵と重なったときの押し合い。これらは全部、
+  上の表の数字（heal・castTime・combo3Damage・bossWait・knockback・invulnTime・pushApart など）で強さや長さを変えられる設定になっているよ。
   コードの中のコメントにも「変えるとどうなるか」が書いてあるから、数字を変える前に読んでみよう。</p></div>
   <p class="step">例1：ステージ2の敵をもっと固くする</p>
   {code_pair(missions[13]['patches'][0], 'ステージ2の hpMul を大きくすると、スライムを倒すのに斬る回数が増えるよ。')}
@@ -1322,7 +1325,7 @@ pages.append(f"""
   {{ }} の中に「名前: 中身」のペアを並べると、1つのもの（ここでは魔法1つ分）の情報カードになるんだ。
   ペア1つ1つは<b>プロパティ</b>という名前だよ。</p>
   <p>このカードのプロパティは、<b>id</b>＝コンピューター用の名前、<b>name</b>＝画面に出る名前、
-  <b>icon</b>＝ボタンの絵文字、<b>cost</b>＝使うのに必要なゲージ、<b>damage</b>＝威力、<b>size</b>＝見た目の大きさ。
+  <b>icon</b>＝ボタンの絵文字、<b>cost</b>＝使うのに必要なゲージ、<b>damage</b>＝威力、<b>size</b>＝見た目の大きさ、<b>castTime</b>＝詠唱と余韻の長さ。
   ステージの設定（STAGES）も同じ考え方で、ステージ1つ分の情報カードが [ ] の中に並んでいるよ。</p>
   <p>JavaScriptとしては、[ ] のまとまりを<b>配列</b>という。ものを順番に並べたリストで、
   取り出すときは番号を使う。番号は<b>0から数える</b>のが約束で、MAGICS[0] が雷、MAGICS[1] が火、MAGICS[2] が氷、MAGICS[3] が回復だ。

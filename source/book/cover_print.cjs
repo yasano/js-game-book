@@ -11,9 +11,9 @@
 // 4/6/8mmから選ぶ（迷ったら大きい方）。
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright-core");
+const { chromium } = require("/home/hatch/workspace/study-pdca-local/node_modules/playwright-core");
 
-const OUT = __dirname;
+const OUT = "/home/hatch/workspace/goals/5-pwa/files/印刷用";
 const SPINES = [4, 6, 8];
 
 function spreadHtml(spineMm) {

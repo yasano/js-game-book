@@ -8,7 +8,7 @@
 import re
 from pathlib import Path
 
-SRC = Path(__file__).parent.parent / "starter"
+SRC = Path.home() / "workspace/goals/5-pwa/hidden_files/src/starter"
 
 SUBHEAD = re.compile(r"^(\s*)//\s*(JavaScriptとしては|このゲームでは|Scratchでは|Scratchでいうと)[：:]")
 CONTROL = re.compile(r"^(\s*)(if|for|while|switch|try)\b.*\{\s*(//.*)?$")

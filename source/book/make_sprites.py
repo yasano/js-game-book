@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 import math
 from pathlib import Path
 
-OUT = Path(__file__).parent.parent / "starter/sprites"
+OUT = Path.home() / "workspace/goals/5-pwa/hidden_files/src/starter/sprites"
 OUT.mkdir(parents=True, exist_ok=True)
 SS = 4  # スーパーサンプリング倍率
 OUTLINE = (38, 32, 52, 255)

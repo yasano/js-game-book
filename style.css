@@ -15,12 +15,18 @@ index.html の <link> で読み込まれて、HTMLの部品の
   padding: 0;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  /* 指の操作はゲーム用。ダブルタップやピンチで画面を拡大させない */
+  touch-action: none;
+  -webkit-touch-callout: none;
 }
 
 html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
   background: #101a30;
   font-family: "Hiragino Maru Gothic ProN","Noto Sans CJK JP",sans-serif;
 }
@@ -232,6 +238,9 @@ canvas {
 }
 
 #startBtn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   font-size: 22px;
   font-weight: bold;
   padding: 14px 46px;

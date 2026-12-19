@@ -134,6 +134,10 @@ const SETTINGS = {
   invulnTime: 1.8,  // 攻撃を受けたあとの無敵時間（秒）。大きくすると長く点滅して、その間は当たらないし敵をすり抜けられる
   pushApart: 320,   // 敵と重なったときに押し合って離れる強さ。大きくすると早く離れる
   bossWait: 2.8,    // ボスが技を出すまでの待ち時間（秒）。大きくするとボスの技がゆっくりになる
+  combo2Damage: 1.25, // 連続攻撃2回目（払い切り）のダメージ倍率。大きくすると2回目が強くなる
+  combo3Damage: 1.7,  // 連続攻撃3回目（跳んで斬る）のダメージ倍率。大きくすると3回目が強くなる
+  combo3Knockback: 2.4, // 3回目で敵を吹き飛ばす強さの倍率。大きくすると遠くまで飛ぶ
+  comboWindow: 1.0,   // 次の攻撃につながる時間（秒）。大きくするとゆっくり押しても連続攻撃になる
 };
 
 // ===== ステップの設定（ミッション1〜8で1つずつ true にする）=====
@@ -157,7 +161,7 @@ const STEP = {
 };
 
 // ===== 魔法の設定（チューニングはここ！）=====
-// cost＝使うゲージの量、damage＝威力、size＝見た目の大きさ。
+// cost＝使うゲージの量、damage＝威力、size＝見た目の大きさ、castTime＝詠唱から余韻までの長さ（秒）。
 // damageとsizeを大きくすると、超強力な大魔法（必殺技）になるよ！
 
 // JavaScriptとしては：
@@ -177,23 +181,23 @@ const MAGICS = [
   // 画面全体に雷（大技）。sizeを大きくすると雷の本数と光が増える
   {
     id: "thunder", name: "かみなり", icon: "⚡",
-    cost: 100, damage: 80, size: 1,
+    cost: 100, damage: 80, size: 1, castTime: 0.95,
   },
   // 前方の敵に大ダメージ。range＝届く距離、size＝炎の大きさ
   {
     id: "fire", name: "ほのお", icon: "🔥",
-    cost: 50, damage: 150, range: 300, size: 1,
+    cost: 50, damage: 150, range: 300, size: 1, castTime: 0.85,
   },
   // 敵を凍らせて止める。freeze＝止まる秒数、size＝光の強さ
   {
     id: "ice", name: "こおり", icon: "❄",
-    cost: 40, damage: 20, freeze: 3, size: 1,
+    cost: 40, damage: 20, freeze: 3, size: 1, castTime: 0.85,
   },
 
   // 自分の体力を回復する。heal＝回復する量。大きくするとたくさん回復する
   {
     id: "heal", name: "かいふく", icon: "💚",
-    cost: 40, damage: 0, heal: 40, size: 1,
+    cost: 40, damage: 0, heal: 40, size: 1, castTime: 0.8,
   },
 ];
 
@@ -1049,6 +1053,16 @@ window.addEventListener("keyup", e => {
   }
 });
 
+// スマホで横ボタンを押しながら攻撃しても、画面が拡大しないようにする。
+// iPhoneのSafariは viewport の user-scalable=no を無視することがあるため、
+// CSSの touch-action: none に加えて、ピンチの合図（gesturestart等）と
+// ダブルタップ（dblclick）もここで止める。2本指の同時押し自体は止めない。
+for (const ev of ["gesturestart", "gesturechange", "gestureend"]) {
+  document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+}
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+document.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+
 // bindButton：画面のボタンと keys をつなぐ関数。
 
 // JavaScriptとしては：
@@ -1196,11 +1210,11 @@ function spriteReady(key) {
 // ENEMY_TYPES.slime.hp のように、点をたどって取り出す。
 // つぎにやりたくなったら：敵の種類を増やす
 const ENEMY_TYPES = {
-  slime: { hp: 90,  speedMul: 1.0, scale: 1.0,  color: "#57cc5e", dark: "#2e8b3a", touch: 9 },
-  fast:  { hp: 50,  speedMul: 1.5, scale: 0.72, color: "#ff9f2e", dark: "#c96a00", touch: 8 },
-  boss:  { hp: 550, speedMul: 0.5, scale: 2.6, color: "#b04df0", dark: "#6d1fa8", touch: 18 },
-  boss2: { hp: 800, speedMul: 0.7,  scale: 2.6, color: "#ee5428", dark: "#a02414", touch: 20 },
-  boss3: { hp: 5000, speedMul: 0.45, scale: 3.0, color: "#604e96", dark: "#302058", touch: 22 },
+  slime: { hp: 90,  speedMul: 1.0, scale: 0.78, color: "#57cc5e", dark: "#2e8b3a", touch: 9 },
+  fast:  { hp: 50,  speedMul: 1.5, scale: 0.58, color: "#ff9f2e", dark: "#c96a00", touch: 8 },
+  boss:  { hp: 550, speedMul: 0.5, scale: 2.05, color: "#b04df0", dark: "#6d1fa8", touch: 18 },
+  boss2: { hp: 800, speedMul: 0.7,  scale: 2.05, color: "#ee5428", dark: "#a02414", touch: 20 },
+  boss3: { hp: 5000, speedMul: 0.45, scale: 2.35, color: "#604e96", dark: "#302058", touch: 22 },
 };
 
 // isBoss：敵がボスかどうかを判定する関数。
@@ -1225,7 +1239,8 @@ function makeHero(look, x, dir) {
   const hp = Math.round(settingNum("heroHp", 100, 1, 9999));
   return { look, x, y: GROUND_Y, vx: 0, vy: 0, dir, hp, maxHp: hp, magicPose: 0,
            onGround: true, swing: 0, swingId: 0, cooldown: 0, hurt: 0, invuln: 0,
-           runTime: 0, dead: false, jumpHeld: false, atkHeld: false, jumpCount: 0 };
+           runTime: 0, dead: false, jumpHeld: false, atkHeld: false, jumpCount: 0,
+           atkStep: 0, atkStepTimer: 0, swingDur: 0.22, lunge: 0 };
 }
 
 // game：ゲーム全体の今の状態。ここが一番大事な覚え場所だよ。
@@ -1248,7 +1263,7 @@ const game = {
   kills: 0, combo: 0, comboTimer: 0,
   magic: 0, lightning: 0, magicIndex: 0,
   flame: 0, flameDir: 1, flameSize: 1, flameRange: 300,
-  iceFx: 0, boltCount: 3, healFx: 0,
+  iceFx: 0, boltCount: 3, healFx: 0, pendingMagic: null,
   spawnTimer: 0, bossSpawned: false, bossDefeated: false,
   stage: 1, totalKills: 0, stageClearing: false, projectiles: [],
   message: "", messageTimer: 0, shake: 0, winner: "",
@@ -1308,7 +1323,10 @@ function startGame(fromStage) {
   game.comboTimer = 0;
   game.magic = 0;
   game.lightning = 0;
+  game.flame = 0;
+  game.iceFx = 0;
   game.healFx = 0;
+  game.pendingMagic = null;
   game.spawnTimer = 0.4;
   game.bossSpawned = false;
   game.bossDefeated = false;
@@ -1506,7 +1524,7 @@ function burst(x, y, color, n, power) {
 // e.hp <= 0 の判定で、体力が0以下になったら killEnemy を呼ぶ。
 
 // このゲームでは：ダメージの数字・粒・音もここで出している。
-function damageEnemy(e, dmg, byMagic) {
+function damageEnemy(e, dmg, byMagic, knockMul) {
   if (e.dead) return;
   if (!byMagic && !STEP.enemyAttack) return;
 
@@ -1521,7 +1539,7 @@ function damageEnemy(e, dmg, byMagic) {
   // 左にいる敵は左へ、と向きの符号（プラス／マイナス）を選んでいる。
   if (!isBoss(e)) {
     const away = e.x >= game.hero.x ? 1 : -1;
-    e.kx = away * settingNum("knockback", 300, 0, 1200) * (byMagic ? 0.6 : 1);
+    e.kx = away * settingNum("knockback", 300, 0, 1200) * (byMagic ? 0.6 : 1) * (knockMul || 1);
   }
 
   // ミッション7までは当たっても体力は減らない
@@ -1595,7 +1613,7 @@ function magicCfg() {
   return { id: m.id, name: m.name, icon: m.icon,
            cost: num(m.cost, 100, 1, 100), damage: num(m.damage, 80, 0, 99999),
            range: num(m.range, 300, 40, 1200), freeze: num(m.freeze, 3, 0, 30),
-           heal: num(m.heal, 40, 0, 9999),
+           heal: num(m.heal, 40, 0, 9999), castTime: num(m.castTime, 0.85, 0.2, 3),
            size: num(m.size, 1, 0.2, 5) };
 }
 
@@ -1632,19 +1650,29 @@ function selectMagic(i) {
 // ゲージは cost の分だけ減り、主人公は詠唱ポーズになる。
 // つぎにやりたくなったら：大魔法
 function castSelectedMagic() {
+  // 詠唱：少しためてから魔法が出る。前の短い間と、後の余韻を長くして気持ちよくする。
+  const m0 = magicCfg();
+  if (game.pendingMagic) return;
+  game.hero.magicPose = m0.castTime;
+  game.pendingMagic = { timer: 0.32, index: game.magicIndex };
+  burst(game.hero.x, game.hero.y - 62, "#ffd23f", 18, 190);
+  burst(game.hero.x, game.hero.y - 34, "#aee6ff", 12, 150);
+}
+
+function unleashMagic() {
   const m = magicCfg();
   game.magic = Math.max(0, game.magic - m.cost);
-  game.hero.magicPose = 0.45;
+  game.hero.magicPose = Math.max(game.hero.magicPose || 0, m.castTime);
 
   // 詠唱ポーズ
   if (m.id === "thunder") {
-    game.lightning = 0.35 * m.size;
+    game.lightning = 0.8 * m.size;
     game.boltCount = Math.max(1, Math.min(15, Math.round(m.size * 3)));
     for (const e of [...game.enemies]) damageEnemy(e, m.damage, true);
     playSound("magic");
     showMessage("⚡ かみなりの まほう！ ⚡", 1.4);
   } else if (m.id === "fire") {
-    game.flame = 0.4 * Math.min(m.size, 2.5);
+    game.flame = 0.9 * Math.min(m.size, 2.5);
     game.flameDir = game.hero.dir;
     game.flameSize = m.size;
     game.flameRange = m.range;
@@ -1664,7 +1692,7 @@ function castSelectedMagic() {
     // 回復魔法：体力を heal の分だけ戻す。満タンよりは増えない。
     const before = game.hero.hp;
     game.hero.hp = Math.min(game.hero.maxHp, game.hero.hp + m.heal);
-    game.healFx = 0.7 * m.size;
+    game.healFx = 1.15 * m.size;
     burst(game.hero.x, game.hero.y - 60, "#7be495", 26, 220);
     game.dmgTexts.push({ x: game.hero.x, y: game.hero.y - 110, vy: -80,
                          life: 1, text: "+" + (game.hero.hp - before),
@@ -1672,7 +1700,7 @@ function castSelectedMagic() {
     playSound("heal");
     showMessage("💚 かいふくの まほう！ 💚", 1.4);
   } else {
-    game.iceFx = 0.5 * m.size;
+    game.iceFx = 1.0 * m.size;
 
     for (const e of [...game.enemies]) {
       e.freeze = Math.max(e.freeze || 0, isBoss(e) ? m.freeze / 2 : m.freeze);
@@ -1759,6 +1787,9 @@ function updateHero(h, input, dt) {
   h.swing = Math.max(0, h.swing - dt);
   h.hurt = Math.max(0, h.hurt - dt);
   h.magicPose = Math.max(0, (h.magicPose || 0) - dt);
+  h.atkStepTimer = Math.max(0, (h.atkStepTimer || 0) - dt);
+  if (h.atkStepTimer <= 0) h.atkStep = 0;
+  h.lunge = Math.max(0, (h.lunge || 0) - dt);
   h.invuln = Math.max(0, h.invuln - dt);
   const move = STEP.move ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
   h.vx = move * settingNum("heroSpeed", 270, 10, 1200);
@@ -1769,6 +1800,7 @@ function updateHero(h, input, dt) {
   }
 
   h.x += h.vx * dt;
+  if (h.lunge > 0) h.x += h.dir * 230 * dt; // 連続攻撃の踏み込み
   h.x = Math.max(34, Math.min(W - 34, h.x));
 
   // ジャンプと二段ジャンプ：地面から跳ぶのが1回目、空中でもう一度
@@ -1804,13 +1836,34 @@ function updateHero(h, input, dt) {
   }
 
   if (STEP.sword && input.atk && !h.atkHeld && h.cooldown <= 0) {
-    h.swing = 0.2;
+    // 連続攻撃：時間内に続けて押すと 1回目→2回目（払い切り）→3回目（跳んで斬る）
+    h.atkStep = h.atkStepTimer > 0 ? (h.atkStep % 3) + 1 : 1;
+    h.atkStepTimer = settingNum("comboWindow", 1.0, 0.2, 3);
+    h.swingDur = [0, 0.22, 0.25, 0.34][h.atkStep];
+    h.swing = h.swingDur;
     h.swingId++;
-    h.cooldown = 0.36;
+    h.cooldown = [0, 0.34, 0.36, 0.5][h.atkStep];
+    h.lunge = h.atkStep === 3 ? 0.22 : 0.13;
+    if (h.atkStep === 3 && h.onGround) {
+      h.vy = -360; h.onGround = false; h.jumpCount = Math.max(h.jumpCount, 1);
+      burst(h.x, GROUND_Y + 4, "#ffd23f", 12, 170);
+    }
+    if (h.atkStep === 2) burst(h.x + h.dir * 48, h.y - 34, "#aee6ff", 8, 150);
     playSound("swing");
   }
 
   h.atkHeld = input.atk;
+}
+
+// swordDamageFor：連続攻撃の何回目かでダメージを変える関数。
+function swordDamageFor(h) {
+  const base = settingNum("swordDamage", 30, 1, 9999);
+  const mul = h.atkStep === 2 ? settingNum("combo2Damage", 1.25, 0.1, 10)
+            : h.atkStep === 3 ? settingNum("combo3Damage", 1.7, 0.1, 10) : 1;
+  return Math.round(base * mul);
+}
+function swordKnockFor(h) {
+  return h.atkStep === 3 ? settingNum("combo3Knockback", 2.4, 0, 10) : h.atkStep === 2 ? 1.25 : 1;
 }
 
 // swordHitbox：剣が届く範囲（当たり判定の四角）を返す関数。
@@ -1826,8 +1879,10 @@ function updateHero(h, input, dt) {
 // Scratchでいう『○○に触れた』：ここでは剣の四角の範囲を作り、重なりを数字で比べる。
 function swordHitbox(h) {
   if (h.swing <= 0) return null;
-  return { x1: h.dir > 0 ? h.x + 8 : h.x - 92, x2: h.dir > 0 ? h.x + 92 : h.x - 8,
-           y1: h.y - 86, y2: h.y + 6 };
+  const reach = [0, 92, 112, 118][h.atkStep || 1];
+  const top = [0, 86, 72, 104][h.atkStep || 1];
+  return { x1: h.dir > 0 ? h.x + 8 : h.x - reach, x2: h.dir > 0 ? h.x + reach : h.x - 8,
+           y1: h.y - top, y2: h.y + 8 };
 }
 
 // hurtHero：主人公がダメージを受けたときの処理をする関数。
@@ -1847,6 +1902,7 @@ function hurtHero(h, dmg, fromX) {
   // ミッション6までは敵の攻撃も効かない
   h.hp -= dmg;
   h.hurt = 0.3;
+  h.atkStep = 0; h.atkStepTimer = 0;
   h.invuln = settingNum("invulnTime", 1.8, 0, 10);
   h.x += (h.x < fromX ? -56 : 56);
   game.shake = Math.max(game.shake, 6);
@@ -1984,6 +2040,15 @@ function update(dt) {
   game.messageTimer = Math.max(0, game.messageTimer - dt);
   game.comboTimer = Math.max(0, game.comboTimer - dt);
   if (game.comboTimer <= 0) game.combo = 0;
+  if (game.pendingMagic && game.state === "play") {
+    game.pendingMagic.timer -= dt;
+    if (Math.random() < 0.55) burst(game.hero.x + (Math.random() * 54 - 27), game.hero.y - 24 - Math.random() * 70, "#ffe98a", 1, 80);
+    if (game.pendingMagic.timer <= 0) {
+      game.magicIndex = game.pendingMagic.index;
+      game.pendingMagic = null;
+      unleashMagic();
+    }
+  }
   for (const c of game.clouds) { c.x -= dt * 12 * c.s; if (c.x < -140) c.x = W + 60;
 }
 
@@ -2013,14 +2078,14 @@ function update(dt) {
         game.hero2.y > hb1.y1 && game.hero2.y - 60 < hb1.y2 &&
         game.hero2.lastHitSwing !== game.hero.swingId) {
       game.hero2.lastHitSwing = game.hero.swingId;
-      hurtHero(game.hero2, settingNum("swordDamage", 30, 1, 9999), game.hero.x);
+      hurtHero(game.hero2, swordDamageFor(game.hero), game.hero.x);
     }
 
     if (hb2 && game.hero.x > hb2.x1 && game.hero.x < hb2.x2 &&
         game.hero.y > hb2.y1 && game.hero.y - 60 < hb2.y2 &&
         game.hero.lastHitSwing !== game.hero2.swingId) {
       game.hero.lastHitSwing = game.hero2.swingId;
-      hurtHero(game.hero, settingNum("swordDamage", 30, 1, 9999), game.hero2.x);
+      hurtHero(game.hero, swordDamageFor(game.hero2), game.hero2.x);
     }
   } else {
     // 一人用モードの判定：ボスを出すか、普通の敵を出すか。
@@ -2075,7 +2140,7 @@ function update(dt) {
             e.x + 30 * e.type.scale > hbF.x1 && e.x - 30 * e.type.scale < hbF.x2 &&
             e.y > hbF.y1 && e.y - 56 * e.type.scale < hbF.y2) {
           e.lastSwing = game.hero.swingId;
-          damageEnemy(e, settingNum("swordDamage", 30, 1, 9999), false);
+          damageEnemy(e, swordDamageFor(game.hero), false, swordKnockFor(game.hero));
         }
 
         continue;
@@ -2103,7 +2168,7 @@ function update(dt) {
           e.x + 30 * e.type.scale > hb.x1 && e.x - 30 * e.type.scale < hb.x2 &&
           e.y > hb.y1 && e.y - 56 * e.type.scale < hb.y2) {
         e.lastSwing = game.hero.swingId;
-        damageEnemy(e, settingNum("swordDamage", 30, 1, 9999), false);
+        damageEnemy(e, swordDamageFor(game.hero), false, swordKnockFor(game.hero));
       }
 
       // 重なり回避：主人公と敵が重なったら、押し合って離れる。
@@ -2559,6 +2624,8 @@ function drawHero(h) {
       ctx.ellipse(0, 6, 30, 8, 0, 0, Math.PI * 2);
       ctx.fill();
       if (h.dead) ctx.rotate(h.dir * -1.35);
+      if (h.swing > 0 && h.atkStep === 2) ctx.rotate(h.dir * 0.14);
+      if (h.swing > 0 && h.atkStep === 3) ctx.rotate(h.dir * -0.2);
       ctx.scale(h.dir, 1);
       if (h.invuln > 0 && Math.floor(game.time * 14) % 2 === 0) ctx.globalAlpha = 0.45;
       if (h !== game.hero) ctx.filter = "hue-rotate(150deg) saturate(1.5)";
@@ -2566,6 +2633,18 @@ function drawHero(h) {
       // 2Pは色違い
       ctx.drawImage(spriteImages[key], -58, -112, 116, 116);
       ctx.filter = "none";
+      if (h.swing > 0) {
+        const p = 1 - h.swing / (h.swingDur || 0.22);
+        const cols = ["", "rgba(255,255,255,.8)", "rgba(140,220,255,.9)", "rgba(255,210,63,.95)"];
+        ctx.strokeStyle = cols[h.atkStep || 1];
+        ctx.lineWidth = h.atkStep === 3 ? 18 : 12;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        if (h.atkStep === 2) ctx.arc(18, -38, 66, -0.35 + p * 0.5, 0.75 + p * 0.5);
+        else if (h.atkStep === 3) ctx.arc(8, -58, 74, -1.7 + p * 1.8, -0.35 + p * 1.8);
+        else ctx.arc(12, -52, 60, -1.25 + p * 1.5, -0.1 + p * 1.5);
+        ctx.stroke();
+      }
       ctx.restore();
       ctx.fillStyle = "rgba(255,255,255,.95)";
       ctx.font = "bold 15px sans-serif";
@@ -2637,9 +2716,11 @@ function drawHero(h) {
 
   // ベルト
   // 腕と剣
-  const swingP = h.swing > 0 ? 1 - h.swing / 0.2 : 0;
+  const swingP = h.swing > 0 ? 1 - h.swing / (h.swingDur || 0.22) : 0;
   const armAngle = h.swing > 0
-    ? (-2.1 + swingP * 2.9)
+    ? (h.atkStep === 2 ? (-0.9 + swingP * 1.9)
+       : h.atkStep === 3 ? (-2.6 + swingP * 3.8)
+       : (-2.1 + swingP * 2.9))
     : (running ? Math.sin(h.runTime * 13) * 0.5 - 0.25
                : -0.25);
   const handX = 12 + Math.cos(armAngle) * 17, handY = -48 + Math.sin(armAngle) * 17;
@@ -3209,6 +3290,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 window.GAME = { game, SETTINGS, STEP, HERO, HERO2, MODE, BOSS_ON, keys,
                 startGame, spawnEnemy, castMagic,
                 castSelectedMagic, selectMagic, magicCfg, castMagicIndex,
-                MAGICS, heroPose, spriteReady, spriteImages,
+                MAGICS, heroPose, spriteReady, spriteImages, swordDamageFor, swordKnockFor, unleashMagic,
                 damageEnemy, hurtHero, spriteReady, USE_SPRITE,
                 playSound, audioState, STAGES, stageCfg, advanceStage };

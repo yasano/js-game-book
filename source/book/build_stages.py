@@ -8,14 +8,14 @@
 import json, shutil, sys
 from pathlib import Path
 
-BASE = Path(__file__).parent
-SRC = BASE.parent / "starter"
-VERIFY = BASE / "verify"
-FILES = BASE
+BASE = Path.home() / "workspace/goals/5-pwa"
+SRC = BASE / "hidden_files/src/starter"
+VERIFY = BASE / "hidden_files/verify"
+FILES = BASE / "files"
 ASSETS = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "sw.js"]
 GAME_FILES = ["index.html", "style.css", "game.js", "はじめて.html"]
 
-missions = json.loads((BASE / "missions.json").read_text(encoding="utf-8"))["missions"]
+missions = json.loads((BASE / "hidden_files/missions.json").read_text(encoding="utf-8"))["missions"]
 cur = {f: (SRC / f).read_text(encoding="utf-8") for f in GAME_FILES}
 
 def apply_patches(text, patches, label):

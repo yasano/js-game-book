@@ -15,14 +15,14 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
-const { chromium } = require("playwright-core");
+const { chromium } = require("/home/hatch/workspace/study-pdca-local/node_modules/playwright-core");
 
-const HIDDEN = __dirname;
+const HIDDEN = "/home/hatch/workspace/goals/5-pwa/hidden_files";
 const PRIVATE = process.argv.includes("--private");
 const HTML_NAME = PRIVATE ? "booklet-private.html" : "booklet.html";
 const OUT = PRIVATE
-  ? path.join(__dirname, "Knight-and-Slime-プログラミング入門-非公開版.pdf")
-  : path.join(__dirname, "Knight-and-Slime-プログラミング入門.pdf");
+  ? "/home/hatch/workspace/goals/5-pwa/files/Knight-and-Slime-プログラミング入門-非公開版.pdf"
+  : "/home/hatch/workspace/goals/5-pwa/files/Knight-and-Slime-プログラミング入門.pdf";
 const SKIP_PAGES = 2; // 表紙＋表紙裏（空ページ）
 
 function bookTitle() {
